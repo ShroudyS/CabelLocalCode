@@ -3,13 +3,13 @@
 <img src="https://img.shields.io/badge/version-1.0.0--local-4f46e5?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0ea5e9?style=for-the-badge" alt="Platform">
-<img src="https://img.shields.io/badge/cloud-0%25%20local-ef4444?style=for-the-badge" alt="100% Local">
+<img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
 
 <br><br>
 
 <h1>🚀 CabelLocalCode</h1>
 
-<p><strong>A local AI coding assistant — no cloud, no subscriptions, no telemetry</strong></p>
+<p><strong>A local AI coding assistant — free, private, and fully offline</strong></p>
 
 <p><em>An OpenCode fork that keeps only local models</em></p>
 
@@ -19,14 +19,14 @@
 
 ## Why CabelLocalCode?
 
-Most AI editors send your code to someone else's servers and charge a monthly fee. **CabelLocalCode works differently**: models run on your own machine, and the app just gives them a great interface.
+Models run on your own machine, and the app just gives them a great interface. Your code stays with you, and there is nothing to pay for.
 
-| | Cloud assistants | **CabelLocalCode** |
-|---|---|---|
-| Code privacy | code leaves your PC | **code never leaves your PC** |
-| Cost | subscription | **free** |
-| Internet | required | **works offline** |
-| Limits | tokens and quotas | **only your hardware** |
+| | **CabelLocalCode** |
+|---|---|
+| Code privacy | **your code never leaves your PC** |
+| Cost | **free forever** |
+| Internet | **works offline** |
+| Limits | **only your hardware** |
 
 ---
 
