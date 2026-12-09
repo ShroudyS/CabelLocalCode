@@ -2,7 +2,7 @@
 
 <img src="https://img.shields.io/badge/version-1.0.0--local-4f46e5?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
-<img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0ea5e9?style=for-the-badge" alt="Platform">
+<img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
 
 <br><br>
@@ -39,7 +39,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 - 📥 **Model statuses** — what is downloaded, what is currently loaded, and how much load it puts on your system
 - 🆕 **New model badge** — freshly downloaded models are marked in the list so you never lose track of them
 - 🔍 **Search** — quick filter by model name
-- 🖥️ **Cross-platform** — Windows, macOS, and Linux
+- 🖥️ **Native Windows Desktop App** — clean GUI with zero terminal setup required
 - 🎨 **Fully rebranded fork** — its own name, icons, and separate data folders, so it never conflicts with an installed OpenCode
 
 ---
@@ -83,8 +83,10 @@ Models run on your own machine, and the app just gives them a great interface. Y
 | **CPU** | 4 cores | 8+ cores |
 | **RAM** | 8 GB | 16+ GB |
 | **Disk** | 10 GB free | 30+ GB (several models) |
-| **GPU** | optional | NVIDIA RTX 3060+ / AMD RX 6600+ / Apple Silicon |
-| **OS** | Windows 10, macOS 12, Linux | latest versions |
+| **GPU** | optional | NVIDIA RTX 3060+ / AMD RX 6600+ |
+| **OS** | Windows 10 / 11 | Windows 11 (latest) |
+
+> 🍏 **macOS and Linux** builds are planned. The first release targets Windows 10 and 11.
 
 > 🖥️ **No GPU? Still works** — models just respond slower. The compatibility check accounts for both cases.
 
@@ -94,11 +96,13 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 ### 1. Download CabelLocalCode
 
-| OS | File |
-|---|---|
-| **Windows** | `CabelLocalCode-Setup-x.x.x.exe` |
-| **macOS** | `CabelLocalCode-x.x.x.dmg` |
-| **Linux** | `CabelLocalCode-x.x.x.AppImage` |
+| OS | File | Status |
+|---|---|---|
+| **Windows 10 / 11** | `CabelLocalCode-Setup-x.x.x.exe` | ✅ Available |
+| **macOS** | `CabelLocalCode-x.x.x.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-x.x.x.AppImage` | 🚧 Planned |
+
+> 🪟 This release is Windows-only. macOS and Linux are on the [roadmap](#roadmap).
 
 ### 2. Launch and follow the prompts
 
@@ -126,6 +130,8 @@ The built-in catalog shows, for every model:
 | **Compatibility** | ✅ fits · ⚠️ tight · ❌ too heavy |
 | **Status** | downloaded · loaded · 🆕 new |
 
+> 🔎 **How the Windows check works** — the app reads GPU and RAM through WMI (`Win32_VideoController`, `Win32_ComputerSystem`) and asks `nvidia-smi` for exact free VRAM on NVIDIA cards. No terminal or extra tools needed.
+
 ### Recommended coding models
 
 | Model | Size | RAM/VRAM | Best for |
@@ -138,7 +144,9 @@ The built-in catalog shows, for every model:
 
 ---
 
-## CLI commands
+## CLI commands <sup>🚧 planned</sup>
+
+> The first release focuses on the Windows desktop app. The CLI is planned and not part of the initial download; commands below show the intended interface.
 
 ```bash
 # Status of all models (downloaded, loaded, compatibility)
@@ -204,6 +212,9 @@ The list refreshes automatically.
 - [ ] Hugging Face integration
 - [ ] Live GPU / CPU load metrics
 - [ ] Hooks system for customization
+- [ ] macOS build
+- [ ] Linux build
+- [ ] CLI (`cabellocalcode models status`)
 
 ---
 
