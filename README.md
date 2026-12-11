@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.0--local-4f46e5?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.0-4f46e5?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
@@ -11,9 +11,15 @@
 
 <p><strong>A local AI coding assistant — free, private, and fully offline</strong></p>
 
-<p><em>An OpenCode fork that keeps only local models</em></p>
+<p><em><strong>CLC</strong> — the short name for <strong>CabelLocalCode</strong>. Local models only, no cloud, no sign-in, no upsells.</em></p>
 
 </div>
+
+---
+
+> **CLC = CabelLocalCode.** Use either name; both mean this app.
+
+> **First release — 1.0.0.** The Windows desktop app is ready: local-only providers, the Local AI panel, a 53-model catalog with in-app downloads, hardware fit checks, the CLC rebrand, and a setup wizard that can install Ollama for you. macOS, Linux, and the CLI come next.
 
 ---
 
@@ -33,14 +39,14 @@ Models run on your own machine, and the app just gives them a great interface. Y
 ## Features
 
 - 🧠 **Local models only** — Ollama, LM Studio, vLLM, or any OpenAI-compatible server
-- ⚙️ **Smart Ollama setup** — if Ollama is missing, the app **offers to install it for you** and only does so with your consent
-- 📚 **Model catalog** — a built-in list of models with sizes and requirements: search, compare, and download right from the app
+- 📚 **Model catalog** — a built-in list of coding models with sizes and requirements: search, compare, and download right from the app through Ollama
 - ✅ **Hardware compatibility check** — every model shows whether it **fits your PC** (CPU, RAM, VRAM)
 - 📥 **Model statuses** — what is downloaded, what is currently loaded, and how much load it puts on your system
+- 📊 **Local AI panel** — opens from the sidebar and shows live CPU / RAM / VRAM pressure, every model grouped by state, and the same compatibility verdicts as the catalog
 - 🆕 **New model badge** — freshly downloaded models are marked in the list so you never lose track of them
-- 🔍 **Search** — quick filter by model name
+- 🔍 **Search** — quick filter by model name, provider, parameter count and quantization
 - 🖥️ **Native Windows Desktop App** — clean GUI with zero terminal setup required
-- 🎨 **Fully rebranded fork** — its own name, icons, and separate data folders, so it never conflicts with an installed OpenCode
+- 🎨 **Fully rebranded fork** — its own name, icons, and separate data folders, so CLC and OpenCode can live side by side
 
 ---
 
@@ -52,7 +58,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 2. The app looks for Ollama / LM Studio / vLLM
         ↓
    ├── found      → connects and lists your models
-   └── not found  → offers to install Ollama (with your consent)
+   └── not found  → shows a short setup hint, then keeps checking
         ↓
 3. Open the model catalog
         ↓
@@ -61,15 +67,15 @@ Models run on your own machine, and the app just gives them a great interface. Y
 5. Download a model and start coding
 ```
 
-> 💡 **Nothing is installed without permission.** The Ollama auto-install is an offer, not a default action.
+> 💡 **The Windows installer sets up Ollama for you.** If Ollama is missing, setup downloads and installs it automatically; if it is already installed, you can point setup at its folder instead. CabelLocalCode itself only talks to local runtimes.
 
 ---
 
 ## Supported providers
 
-| Provider | What it is | Auto-install | Website |
+| Provider | What it is | In-app downloads | Website |
 |---|---|:---:|---|
-| **Ollama** | The easiest way to run local models | ✅ offered | [ollama.com](https://ollama.com) |
+| **Ollama** | The easiest way to run local models | ✅ | [ollama.com](https://ollama.com) |
 | **LM Studio** | A GUI for managing models | — | [lmstudio.ai](https://lmstudio.ai) |
 | **vLLM** | High-performance inference server | — | [docs.vllm.ai](https://docs.vllm.ai) |
 | **OpenAI-compatible** | Any server exposing a `/v1` API | — | — |
@@ -94,27 +100,37 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 ## Installation
 
-### 1. Download CabelLocalCode
+### 1. Run the installer
 
 | OS | File | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-x.x.x.exe` | ✅ Available |
-| **macOS** | `CabelLocalCode-x.x.x.dmg` | 🚧 Planned |
-| **Linux** | `CabelLocalCode-x.x.x.AppImage` | 🚧 Planned |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.0.exe` | ✅ First release |
+| **macOS** | `CabelLocalCode-1.0.0.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-1.0.0.AppImage` | 🚧 Planned |
 
-> 🪟 This release is Windows-only. macOS and Linux are on the [roadmap](#roadmap).
+> 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
-### 2. Launch and follow the prompts
+> 🛡️ **Unsigned for now.** Windows SmartScreen may show “Windows protected your PC”. Choose **More info → Run anyway** — the build is made from this repository.
 
-On first start, the app:
+### 2. Choose where CabelLocalCode is installed
+
+The installer is a normal setup wizard, not a silent one-click app:
+
+- pick any folder for CabelLocalCode;
+- choose whether the installer sets up **Ollama** automatically, or point it at an **existing Ollama folder**;
+- keep or change the desktop shortcut on the final page.
+
+> 🧠 **Why Ollama?** Ollama is the local engine that stores and runs the models. The installer downloads it from [ollama.com](https://ollama.com) only when it is missing. If you are offline, setup still finishes — install Ollama later and CabelLocalCode will find it on the next launch.
+
+### 3. Launch and download a model
+
+On first start the app:
 
 1. checks for local providers;
-2. if **Ollama is not installed**, offers to install it automatically;
-3. opens the **model catalog**, showing what fits your PC.
+2. connects to Ollama (or LM Studio / vLLM) on this PC;
+3. opens the **Local AI** panel, with the **Model catalog** below it.
 
-### 3. Download a model and start coding
-
-Pick a model with a green compatibility badge — you're ready to go.
+Pick a model with a green compatibility badge and press **Download**. Ollama fetches it in the background, and CLC shows the progress right in the catalog.
 
 ---
 
@@ -124,23 +140,39 @@ The built-in catalog shows, for every model:
 
 | Column | Meaning |
 |---|---|
-| **Name** | model name and provider |
-| **Size** | disk space it needs |
-| **RAM / VRAM** | memory required to run |
-| **Compatibility** | ✅ fits · ⚠️ tight · ❌ too heavy |
-| **Status** | downloaded · loaded · 🆕 new |
+| **Name** | model name and a one-line description |
+| **Size** | disk space the download needs |
+| **Parameters · quantization** | e.g. `7B · Q4_K_M` |
+| **Compatibility** | 🟢 VRAM · ⚪ CPU only · 🔴 too large |
+| **Action** | **Download** through Ollama, live progress, or **Installed** |
 
-> 🔎 **How the Windows check works** — the app reads GPU and RAM through WMI (`Win32_VideoController`, `Win32_ComputerSystem`) and asks `nvidia-smi` for exact free VRAM on NVIDIA cards. No terminal or extra tools needed.
+> 🔎 **How the Windows check works** — the app reads the CPU and RAM from the operating system and asks `nvidia-smi` for exact VRAM on NVIDIA cards. No terminal or extra tools needed.
+
+### Local AI panel
+
+The sidebar's **Local AI** entry opens a live overview instead of a static list:
+
+| Block | Shows |
+|---|---|
+| **This PC** | CPU name, RAM used / total, each GPU's VRAM used / total |
+| **Load** | memory taken by the models that are loaded right now |
+| **New** | models downloaded since you last opened the panel |
+| **Loaded** | models a provider has in memory now |
+| **Downloaded** | models on disk, ready to load |
+| **Available** | models the server can pull but you have not downloaded yet |
+
+Every row keeps the size, parameter count, quantization and the **fits your PC** verdict, and the search field filters all groups at once.
 
 ### Recommended coding models
 
-| Model | Size | RAM/VRAM | Best for |
+| Model | Size | Needs | Best for |
 |---|---|---|---|
-| `qwen2.5-coder:1.5b` | ~1 GB | 4 GB | fast answers, low-end PC |
-| `qwen2.5-coder:7b` | ~4.5 GB | 8 GB | the sweet spot |
-| `deepseek-coder:6.7b` | ~4 GB | 8 GB | excellent coding |
-| `codellama:7b` | ~4 GB | 8 GB | general coding |
-| `qwen2.5-coder:14b` | ~9 GB | 16 GB | heavy-duty coding |
+| `qwen2.5-coder:0.5b` | ~0.4 GB | 2 GB | weak machines, tiny edits |
+| `qwen2.5-coder:1.5b` | ~1 GB | 4 GB | fast answers on a laptop |
+| `qwen2.5-coder:7b` | ~4.7 GB | 8 GB | the sweet spot |
+| `qwen3:8b` | ~5.2 GB | 8 GB | general reasoning |
+| `deepseek-coder:6.7b` | ~3.8 GB | 8 GB | solid coding |
+| `qwen2.5-coder:14b` | ~9 GB | 12 GB | heavy-duty coding |
 
 ---
 
@@ -169,19 +201,25 @@ cabellocalcode models status --json
 <details>
 <summary><b>Do I need internet?</b></summary>
 
-Only to download a model and install Ollama. After that, the app works fully offline.
+Only to download a model. After that, the app works fully offline.
 </details>
 
 <details>
 <summary><b>What if I don't have Ollama?</b></summary>
 
-CabelLocalCode offers to install it automatically. You can accept or decline — nothing is installed without your permission. You can also connect an existing LM Studio or vLLM server.
+The Windows installer can download and set it up for you. If setup could not do that (for example, no internet), install Ollama from [ollama.com](https://ollama.com) — CabelLocalCode finds it automatically on the next launch. You can also connect an existing LM Studio or vLLM server instead.
+</details>
+
+<details>
+<summary><b>Can I keep my existing Ollama installation?</b></summary>
+
+Yes. On the Ollama page of the installer, choose **Use an existing Ollama installation** and browse to the folder that contains `ollama.exe`. Nothing is downloaded, and your models stay where they are.
 </details>
 
 <details>
 <summary><b>Where are models stored?</b></summary>
 
-Models live in your provider's directory (for example `~/.ollama/models` for Ollama). CabelLocalCode keeps its settings and history in a separate `cabellocalcode` folder, so it never conflicts with an installed OpenCode.
+Models live in your provider's directory (for example `~/.ollama/models` for Ollama). CabelLocalCode keeps its settings and history in a separate `cabellocalcode` folder, so CLC never conflicts with an installed OpenCode.
 </details>
 
 <details>
@@ -207,10 +245,10 @@ The list refreshes automatically.
 - [x] Hardware compatibility check
 - [x] Statuses: downloaded / loaded / new
 - [x] Model search
-- [ ] Ollama auto-install with user consent
-- [ ] Built-in model catalog with in-app downloads
+- [x] Live GPU / CPU load metrics (Local AI panel)
+- [x] Built-in model catalog with in-app downloads
+- [x] Windows installer with install-folder choice and automatic Ollama setup
 - [ ] Hugging Face integration
-- [ ] Live GPU / CPU load metrics
 - [ ] Hooks system for customization
 - [ ] macOS build
 - [ ] Linux build
@@ -236,6 +274,6 @@ The list refreshes automatically.
 
 <div align="center">
 
-<sub>Based on <a href="https://github.com/anomalyco/opencode">OpenCode</a> · made with ❤️ for people who value privacy</sub>
+<sub>CLC · CabelLocalCode · Based on <a href="https://github.com/anomalyco/opencode">OpenCode</a> · made with ❤️ for people who value privacy</sub>
 
 </div>
