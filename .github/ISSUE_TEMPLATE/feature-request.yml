@@ -1,6 +1,6 @@
-name: 🚀 Feature Request
+name: Feature request
 description: Suggest an idea, feature, or enhancement
-title: "[FEATURE]:"
+title: "[FEATURE]: "
 
 body:
   - type: checkboxes

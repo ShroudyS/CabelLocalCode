@@ -1,1 +1,11 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Download the installer
+    url: https://github.com/ShroudyS/CabelLocalCode/releases/latest
+    about: Latest Windows installer, release notes and checksums.
+  - name: Documentation
+    url: https://github.com/ShroudyS/CabelLocalCode#readme
+    about: Features, requirements and the FAQ.
+  - name: Questions and setups
+    url: https://github.com/ShroudyS/CabelLocalCode/discussions
+    about: Ask anything, or share your GPU and which model fits it.

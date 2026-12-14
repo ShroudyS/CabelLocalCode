@@ -20,6 +20,24 @@ body:
       required: true
 
   - type: input
+    id: gpu
+    attributes:
+      label: GPU and VRAM
+      description: Which graphics card and how much dedicated VRAM does it have?
+      placeholder: e.g., RTX 3060 12 GB
+    validations:
+      required: true
+
+  - type: input
+    id: ram
+    attributes:
+      label: System RAM
+      description: How much memory does the PC have?
+      placeholder: e.g., 32 GB
+    validations:
+      required: false
+
+  - type: input
     id: ollama
     attributes:
       label: Ollama version
@@ -32,8 +50,8 @@ body:
     id: model
     attributes:
       label: Model
-      description: Which model were you using?
-      placeholder: e.g., qwen2.5-coder:7b
+      description: Which model and quantization were you using?
+      placeholder: e.g., qwen2.5-coder:7b (Q4_K_M)
     validations:
       required: false
 
@@ -46,6 +64,15 @@ body:
         1.
         2.
         3.
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "If the app failed to start or a model failed to load, paste the last lines of %APPDATA%\\com.cabellocalcode.desktop\\logs\\<timestamp>\\main.log"
+      render: text
     validations:
       required: false
 
