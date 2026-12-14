@@ -1,17 +1,28 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.0-4f46e5?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.0-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
 
 <br><br>
 
+<img src="screenshots/clc-icon.png" width="120" alt="CabelLocalCode">
+
 <h1>🚀 CabelLocalCode</h1>
 
 <p><strong>A local AI coding assistant — free, private, and fully offline</strong></p>
 
 <p><em><strong>CLC</strong> — the short name for <strong>CabelLocalCode</strong>. Local models only, no cloud, no sign-in, no upsells.</em></p>
+
+<p>
+<b>English</b> ·
+<a href="README.ru.md">Русский</a> ·
+<a href="README.zh-CN.md">中文</a> ·
+<a href="README.de.md">Deutsch</a> ·
+<a href="README.es.md">Español</a> ·
+<a href="README.fr.md">Français</a>
+</p>
 
 </div>
 
@@ -119,6 +130,17 @@ The installer is a normal setup wizard, not a silent one-click app:
 - pick any folder for CabelLocalCode;
 - choose whether the installer sets up **Ollama** automatically, or point it at an **existing Ollama folder**;
 - keep or change the desktop shortcut on the final page.
+
+<div align="center">
+
+| Installer | Options |
+|:---:|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Setup welcome"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Install options"> |
+| **Welcome** | **Install options** |
+| <img src="screenshots/installer-03-folder.png" width="400" alt="Install folder"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Ollama setup"> |
+| **Install folder** | **Ollama** |
+
+</div>
 
 > 🧠 **Why Ollama?** Ollama is the local engine that stores and runs the models. The installer downloads it from [ollama.com](https://ollama.com) only when it is missing. If you are offline, setup still finishes — install Ollama later and CabelLocalCode will find it on the next launch.
 
@@ -229,12 +251,15 @@ Yes. The model catalog shows which options work on CPU and flags the ones that a
 </details>
 
 <details>
-<summary><b>How do I remove a model?</b></summary>
+<summary><b>How do I remove or unload a model?</b></summary>
 
-```bash
-ollama rm qwen2.5-coder:7b
-```
-The list refreshes automatically.
+Open **Local AI**, find the model, and choose **Delete** to free its disk space or **Unload** to free memory while keeping the file on disk.
+</details>
+
+<details>
+<summary><b>The model list is empty. What do I do?</b></summary>
+
+Open **Local AI** and press **Refresh**. If Ollama is installed, CLC starts it for you. If nothing appears after a few seconds, quit CLC and start it again - models show up as soon as Ollama answers.
 </details>
 
 ---

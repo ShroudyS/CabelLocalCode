@@ -1,0 +1,304 @@
+<div align="center">
+
+<img src="https://img.shields.io/badge/Version-1.0.0-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/Lizenz-MIT-22c55e?style=for-the-badge" alt="Lizenz">
+<img src="https://img.shields.io/badge/Plattform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plattform">
+<img src="https://img.shields.io/badge/100%25%20lokal-22c55e?style=for-the-badge" alt="100% lokal">
+
+<br><br>
+
+<img src="screenshots/clc-icon.png" width="120" alt="CabelLocalCode">
+
+<h1>🚀 CabelLocalCode</h1>
+
+<p><strong>Ein lokaler KI-Programmierassistent — kostenlos, privat und vollständig offline</strong></p>
+
+<p><em><strong>CLC</strong> ist die Kurzform von <strong>CabelLocalCode</strong>. Nur lokale Modelle: keine Cloud, keine Anmeldung, keine Zusatzverkäufe.</em></p>
+
+<p>
+<a href="README.md">English</a> ·
+<a href="README.ru.md">Русский</a> ·
+<a href="README.zh-CN.md">中文</a> ·
+<b>Deutsch</b> ·
+<a href="README.es.md">Español</a> ·
+<a href="README.fr.md">Français</a>
+</p>
+
+</div>
+
+---
+
+> **CLC = CabelLocalCode.** Beide Namen meinen diese App.
+
+> **Erste Version — 1.0.0.** Die Windows-App ist fertig: ausschließlich lokale Anbieter, das Local-AI-Panel, ein Katalog mit 53 Modellen und Download direkt in der App, Hardware-Kompatibilitätsprüfung, das neue blaue CLC-Design und ein Installer, der Ollama für dich einrichtet. macOS, Linux und das CLI folgen.
+
+---
+
+## Warum CabelLocalCode?
+
+Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Oberfläche. Dein Code bleibt bei dir, und es gibt nichts zu bezahlen.
+
+| | **CabelLocalCode** |
+|---|---|
+| Code-Privatsphäre | **dein Code verlässt deinen PC nie** |
+| Kosten | **dauerhaft kostenlos** |
+| Internet | **funktioniert offline** |
+| Grenzen | **nur deine Hardware** |
+
+---
+
+## Funktionen
+
+- 🧠 **Nur lokale Modelle** — Ollama, LM Studio, vLLM oder jeder OpenAI-kompatible Server
+- 📚 **Modellkatalog** — integrierte Liste von Coding-Modellen mit Größen und Anforderungen: suchen, vergleichen und direkt in der App über Ollama herunterladen
+- ✅ **Hardware-Prüfung** — jedes Modell zeigt, ob es **auf deinen PC passt** (CPU, RAM, VRAM)
+- 📥 **Modellstatus** — was heruntergeladen ist, was gerade geladen ist und wie stark das System belastet wird
+- 📊 **Local-AI-Panel** — aus der Seitenleiste geöffnet, mit Live-Werten zu CPU / RAM / VRAM, allen Modellen nach Status gruppiert und denselben Kompatibilitätsurteilen wie im Katalog
+- 🆕 **Neu-Markierung** — frisch geladene Modelle werden in der Liste markiert
+- 🔍 **Suche** — schneller Filter nach Name, Anbieter, Parameterzahl und Quantisierung
+- 🖥️ **Native Windows-App** — aufgeräumte Oberfläche ohne Terminal-Einrichtung
+- 🎨 **Vollständig eigenes Branding** — eigener Name, eigene Icons und getrennte Datenordner, sodass CLC und OpenCode nebeneinander bestehen können
+
+---
+
+## So funktioniert es
+
+```
+1. CabelLocalCode starten
+        ↓
+2. Die App sucht Ollama / LM Studio / vLLM
+        ↓
+   ├── gefunden      → verbindet und listet deine Modelle
+   └── nicht gefunden → kurzer Hinweis, danach wird weiter gesucht
+        ↓
+3. Modellkatalog öffnen
+        ↓
+4. Der Katalog zeigt, welche Modelle zu deinem PC passen
+        ↓
+5. Modell herunterladen und loslegen
+```
+
+> 💡 **Der Windows-Installer richtet Ollama für dich ein.** Fehlt Ollama, wird es automatisch heruntergeladen und installiert; ist es vorhanden, kannst du im Installer einfach seinen Ordner auswählen. CabelLocalCode selbst spricht nur mit lokalen Laufzeiten.
+
+---
+
+## Unterstützte Anbieter
+
+| Anbieter | Was es ist | Download in der App | Website |
+|---|---|:---:|---|
+| **Ollama** | Der einfachste Weg, lokale Modelle zu starten | ✅ | [ollama.com](https://ollama.com) |
+| **LM Studio** | Grafische Oberfläche zur Modellverwaltung | — | [lmstudio.ai](https://lmstudio.ai) |
+| **vLLM** | Hochleistungs-Inferenzserver | — | [docs.vllm.ai](https://docs.vllm.ai) |
+| **OpenAI-kompatibel** | Jeder Server mit `/v1`-API | — | — |
+
+---
+
+## Anforderungen
+
+| | Minimum | Empfohlen |
+|---|---|---|
+| **CPU** | 4 Kerne | 8+ Kerne |
+| **RAM** | 8 GB | 16+ GB |
+| **Speicher** | 10 GB frei | 30+ GB (mehrere Modelle) |
+| **GPU** | optional | NVIDIA RTX 3060+ / AMD RX 6600+ |
+| **OS** | Windows 10 / 11 | Windows 11 (aktuell) |
+
+> 🍏 Builds für **macOS und Linux** sind geplant. Die erste Version ist für Windows 10 und 11.
+
+> 🖥️ **Auch ohne GPU nutzbar** — Modelle antworten dann langsamer. Die Kompatibilitätsprüfung berücksichtigt beide Fälle.
+
+---
+
+## Installation
+
+### 1. Installer starten
+
+| OS | Datei | Status |
+|---|---|---|
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.0.exe` | ✅ Erste Version |
+| **macOS** | `CabelLocalCode-1.0.0.dmg` | 🚧 Geplant |
+| **Linux** | `CabelLocalCode-1.0.0.AppImage` | 🚧 Geplant |
+
+> 🪟 Diese Version ist nur für Windows (x64). macOS und Linux stehen auf der [Roadmap](#roadmap).
+
+> 🛡️ **Noch unsigniert.** Windows SmartScreen kann „Windows hat den PC geschützt“ melden. Wähle **Weitere Informationen → Trotzdem ausführen** — der Build stammt aus diesem Repository.
+
+### 2. Installationsordner wählen
+
+Der Installer ist ein normaler Setup-Assistent, kein stiller Ein-Klick-Installer:
+
+- beliebigen Ordner für CabelLocalCode wählen;
+- entscheiden, ob **Ollama** automatisch eingerichtet wird, oder auf einen **vorhandenen Ollama-Ordner** zeigen;
+- die Desktop-Verknüpfung auf der letzten Seite behalten oder ändern.
+
+<div align="center">
+
+| Setup | Optionen |
+|:---:|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Willkommen"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Installationsart"> |
+| **Willkommen** | **Installationsart** |
+| <img src="screenshots/installer-03-folder.png" width="400" alt="Zielordner"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Ollama einrichten"> |
+| **Zielordner** | **Ollama** |
+
+</div>
+
+> 🧠 **Warum Ollama?** Ollama ist die lokale Engine, die Modelle speichert und ausführt. Der Installer lädt sie nur von [ollama.com](https://ollama.com), wenn sie fehlt. Ohne Internet wird die Installation trotzdem fertig — installiere Ollama später, CabelLocalCode findet es beim nächsten Start.
+
+### 3. Starten und ein Modell herunterladen
+
+Beim ersten Start:
+
+1. prüft die App lokale Anbieter;
+2. verbindet sie sich mit Ollama (oder LM Studio / vLLM) auf diesem PC;
+3. öffnet sich das **Local-AI-Panel** mit dem **Modellkatalog** darunter.
+
+Wähle ein Modell mit grünem Kompatibilitäts-Badge und drücke **Herunterladen**. Ollama lädt es im Hintergrund, und CLC zeigt den Fortschritt direkt im Katalog.
+
+---
+
+## Modellkatalog
+
+Der Katalog zeigt für jedes Modell:
+
+| Spalte | Bedeutung |
+|---|---|
+| **Name** | Modellname und eine kurze Beschreibung |
+| **Größe** | benötigter Speicherplatz |
+| **Parameter · Quantisierung** | z. B. `7B · Q4_K_M` |
+| **Kompatibilität** | 🟢 VRAM · ⚪ nur CPU · 🔴 zu groß |
+| **Aktion** | **Herunterladen** über Ollama, Live-Fortschritt oder **Installiert** |
+
+> 🔎 **So prüft Windows** — die App liest CPU und RAM vom System und fragt `nvidia-smi` nach dem genauen VRAM von NVIDIA-Karten. Terminal oder Zusatzwerkzeuge sind nicht nötig.
+
+### Local-AI-Panel
+
+Der Eintrag **Local AI** in der Seitenleiste öffnet eine Live-Übersicht statt einer statischen Liste:
+
+| Block | Zeigt |
+|---|---|
+| **Dieser PC** | CPU-Name, belegter / gesamter RAM, VRAM jeder GPU |
+| **Last** | Speicher der aktuell geladenen Modelle |
+| **Neu** | Modelle, die seit dem letzten Öffnen geladen wurden |
+| **Geladen** | Modelle, die ein Anbieter gerade im Speicher hält |
+| **Heruntergeladen** | Modelle auf der Festplatte, bereit zum Laden |
+| **Verfügbar** | Modelle, die der Server laden kann, die du aber noch nicht hast |
+
+Jede Zeile behält Größe, Parameterzahl, Quantisierung und das Urteil **passt auf deinen PC**, und die Suche filtert alle Gruppen gleichzeitig.
+
+### Empfohlene Coding-Modelle
+
+| Modell | Größe | Braucht | Geeignet für |
+|---|---|---|---|
+| `qwen2.5-coder:0.5b` | ~0,4 GB | 2 GB | schwache Rechner, kleine Änderungen |
+| `qwen2.5-coder:1.5b` | ~1 GB | 4 GB | schnelle Antworten auf dem Laptop |
+| `qwen2.5-coder:7b` | ~4,7 GB | 8 GB | der beste Kompromiss |
+| `qwen3:8b` | ~5,2 GB | 8 GB | allgemeines Schlussfolgern |
+| `deepseek-coder:6.7b` | ~3,8 GB | 8 GB | solides Programmieren |
+| `qwen2.5-coder:14b` | ~9 GB | 12 GB | anspruchsvolle Coding-Aufgaben |
+
+---
+
+## CLI-Befehle <sup>🚧 geplant</sup>
+
+> Die erste Version konzentriert sich auf die Windows-App. Das CLI ist geplant und nicht im ersten Download enthalten; die Befehle zeigen die geplante Oberfläche.
+
+```bash
+# Status aller Modelle (heruntergeladen, geladen, kompatibel)
+cabellocalcode models status
+
+# Nur aktuell geladene Modelle
+cabellocalcode models status --loaded
+
+# Nach Namen suchen
+cabellocalcode models status --search qwen
+
+# Maschinenlesbare Ausgabe
+cabellocalcode models status --json
+```
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Brauche ich Internet?</b></summary>
+
+Nur um ein Modell herunterzuladen. Danach arbeitet die App vollständig offline.
+</details>
+
+<details>
+<summary><b>Was, wenn Ollama fehlt?</b></summary>
+
+Der Windows-Installer kann es herunterladen und einrichten. Falls das nicht klappt (z. B. ohne Internet), installiere Ollama von [ollama.com](https://ollama.com) — CabelLocalCode findet es beim nächsten Start. Du kannst auch einen vorhandenen LM-Studio- oder vLLM-Server verbinden.
+</details>
+
+<details>
+<summary><b>Kann ich meine bestehende Ollama-Installation behalten?</b></summary>
+
+Ja. Wähle auf der Ollama-Seite des Installers **Vorhandene Ollama-Installation verwenden** und den Ordner mit `ollama.exe`. Nichts wird heruntergeladen, deine Modelle bleiben, wo sie sind.
+</details>
+
+<details>
+<summary><b>Wo werden Modelle gespeichert?</b></summary>
+
+Modelle liegen im Verzeichnis des Anbieters (z. B. `~/.ollama/models` für Ollama). CabelLocalCode speichert Einstellungen und Verlauf im eigenen Ordner `cabellocalcode`, sodass CLC nie mit einem installierten OpenCode kollidiert.
+</details>
+
+<details>
+<summary><b>Funktioniert es ohne GPU?</b></summary>
+
+Ja. Der Katalog zeigt, welche Modelle auf der CPU laufen, und markiert zu schwere.
+</details>
+
+<details>
+<summary><b>Wie entferne ich ein Modell oder entlade es?</b></summary>
+
+Offne **Local AI**, suche das Modell und wahle **Delete**, um Speicherplatz freizugeben, oder **Unload**, um Arbeitsspeicher freizugeben und die Datei zu behalten.
+</details>
+
+<details>
+<summary><b>Die Modellliste ist leer. Was tun?</b></summary>
+
+Offne **Local AI** und klicke auf **Refresh**. Ist Ollama installiert, startet CLC es fur dich. Erscheint nach ein paar Sekunden nichts, beende CLC und starte es neu - Modelle erscheinen, sobald Ollama antwortet.
+</details>
+
+---
+
+## Roadmap
+
+- [x] Ausschließlich lokale Anbieter
+- [x] Hardware-Kompatibilitätsprüfung
+- [x] Status: heruntergeladen / geladen / neu
+- [x] Modellsuche
+- [x] Live-Metriken für GPU / CPU (Local-AI-Panel)
+- [x] Integrierter Modellkatalog mit Download in der App
+- [x] Windows-Installer mit Ordnerauswahl und automatischer Ollama-Einrichtung
+- [ ] Hugging-Face-Integration
+- [ ] Hooks-System zur Anpassung
+- [ ] macOS-Build
+- [ ] Linux-Build
+- [ ] CLI (`cabellocalcode models status`)
+
+---
+
+## Mitmachen
+
+1. Repository forken
+2. Branch erstellen: `git checkout -b model-catalog`
+3. Committen: `git commit -m "feat: add model catalog"`
+4. Pushen: `git push origin model-catalog`
+5. Pull Request öffnen
+
+---
+
+## Lizenz
+
+[MIT](LICENSE) — frei nutzen, ändern und weitergeben.
+
+---
+
+<div align="center">
+
+<sub>CLC · CabelLocalCode · Basierend auf <a href="https://github.com/anomalyco/opencode">OpenCode</a> · mit ❤️ für Menschen, die Privatsphäre schätzen</sub>
+
+</div>

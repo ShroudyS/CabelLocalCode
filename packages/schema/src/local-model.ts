@@ -1,0 +1,114 @@
+export * as LocalModel from "./local-model.js"
+
+import { Schema } from "effect"
+import { Provider } from "./provider.js"
+import { optional } from "./schema.js"
+
+/** Where a model's estimated load fits: its GPU's VRAM, the machine's RAM, or nowhere. */
+export const Fit = Schema.Literals(["gpu", "cpu", "too-large", "unknown"]).annotate({ identifier: "LocalModel.Fit" })
+export type Fit = typeof Fit.Type
+
+export interface Gpu extends Schema.Schema.Type<typeof Gpu> {}
+export const Gpu = Schema.Struct({
+  name: Schema.String,
+  /** Bytes of VRAM the GPU has in total. */
+  total: Schema.Finite,
+  /** Bytes of VRAM free when the report was taken. */
+  free: Schema.Finite,
+}).annotate({ identifier: "LocalModel.Gpu" })
+
+export interface Hardware extends Schema.Schema.Type<typeof Hardware> {}
+export const Hardware = Schema.Struct({
+  cpu: Schema.String,
+  ramTotal: Schema.Finite,
+  ramFree: Schema.Finite,
+  gpus: Schema.Array(Gpu),
+}).annotate({ identifier: "LocalModel.Hardware" })
+
+/** A downloaded model is `ready`; `available` means the runtime knows it but has not downloaded it. */
+export const State = Schema.Literals(["loaded", "ready", "available", "remote"]).annotate({
+  identifier: "LocalModel.State",
+})
+export type State = typeof State.Type
+
+export interface Info extends Schema.Schema.Type<typeof Info> {}
+export const Info = Schema.Struct({
+  providerID: Provider.ID,
+  id: Schema.String,
+  name: Schema.String,
+  state: State,
+  /** Bytes on disk, when the runtime reports them. */
+  size: Schema.Finite.pipe(optional),
+  parameters: Schema.String.pipe(optional),
+  quantization: Schema.String.pipe(optional),
+  context: Schema.Finite.pipe(optional),
+  /** Bytes the runtime reports for a loaded model, and whether it sits in VRAM. */
+  loadedMemory: Schema.Finite.pipe(optional),
+  loadedOnGpu: Schema.Boolean.pipe(optional),
+  /** Estimated bytes needed to load the model, used for the fit verdict. */
+  need: Schema.Finite.pipe(optional),
+  fit: Fit,
+  /** Downloaded since the previous check. */
+  isNew: Schema.Boolean,
+}).annotate({ identifier: "LocalModel.Info" })
+
+export interface Report extends Schema.Schema.Type<typeof Report> {}
+export const Report = Schema.Struct({
+  hardware: Hardware,
+  models: Schema.Array(Info),
+}).annotate({ identifier: "LocalModel.Report" })
+
+/** A model the app offers to download, kept separate from what a runtime already holds. */
+export interface CatalogEntry extends Schema.Schema.Type<typeof CatalogEntry> {}
+export const CatalogEntry = Schema.Struct({
+  id: Schema.String,
+  name: Schema.String,
+  description: Schema.String,
+  /** Approximate bytes to download. */
+  size: Schema.Finite,
+  parameters: Schema.String,
+  quantization: Schema.String,
+  /** A runtime already holds this model. */
+  installed: Schema.Boolean,
+  fit: Fit,
+}).annotate({ identifier: "LocalModel.CatalogEntry" })
+
+/** One pull in flight, or the result it finished with. */
+export interface Download extends Schema.Schema.Type<typeof Download> {}
+export const Download = Schema.Struct({
+  model: Schema.String,
+  status: Schema.String,
+  completed: Schema.Finite,
+  total: Schema.Finite,
+  done: Schema.Boolean,
+  error: Schema.String.pipe(optional),
+}).annotate({ identifier: "LocalModel.Download" })
+
+export interface Catalog extends Schema.Schema.Type<typeof Catalog> {}
+export const Catalog = Schema.Struct({
+  /** True when an Ollama runtime is reachable, so the panel can offer downloads. */
+  supported: Schema.Boolean,
+  entries: Schema.Array(CatalogEntry),
+  downloads: Schema.Array(Download),
+}).annotate({ identifier: "LocalModel.Catalog" })
+
+export interface PullInput extends Schema.Schema.Type<typeof PullInput> {}
+export const PullInput = Schema.Struct({
+  model: Schema.String,
+}).annotate({ identifier: "LocalModel.PullInput" })
+
+export interface PullResult extends Schema.Schema.Type<typeof PullResult> {}
+export const PullResult = Schema.Struct({
+  started: Schema.Boolean,
+}).annotate({ identifier: "LocalModel.PullResult" })
+
+/** A model the panel acts on: it deletes it from disk or unloads it from memory. */
+export interface ActionInput extends Schema.Schema.Type<typeof ActionInput> {}
+export const ActionInput = Schema.Struct({
+  model: Schema.String,
+}).annotate({ identifier: "LocalModel.ActionInput" })
+
+export interface ActionResult extends Schema.Schema.Type<typeof ActionResult> {}
+export const ActionResult = Schema.Struct({
+  done: Schema.Boolean,
+}).annotate({ identifier: "LocalModel.ActionResult" })
