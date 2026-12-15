@@ -134,12 +134,10 @@ The installer is a normal setup wizard, not a silent one-click app:
 
 <div align="center">
 
-| Installer | Options |
-|:---:|:---:|
-| <img src="screenshots/installer-01-welcome.png" width="400" alt="Setup welcome"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Install options"> |
-| **Welcome** | **Install options** |
-| <img src="screenshots/installer-03-folder.png" width="400" alt="Install folder"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Ollama setup"> |
-| **Install folder** | **Ollama** |
+| Installer |
+|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Setup welcome"> |
+| **Welcome** |
 
 </div>
 

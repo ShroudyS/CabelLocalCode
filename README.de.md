@@ -134,12 +134,10 @@ Der Installer ist ein normaler Setup-Assistent, kein stiller Ein-Klick-Installer
 
 <div align="center">
 
-| Setup | Optionen |
-|:---:|:---:|
-| <img src="screenshots/installer-01-welcome.png" width="400" alt="Willkommen"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Installationsart"> |
-| **Willkommen** | **Installationsart** |
-| <img src="screenshots/installer-03-folder.png" width="400" alt="Zielordner"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Ollama einrichten"> |
-| **Zielordner** | **Ollama** |
+| Setup |
+|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Willkommen"> |
+| **Willkommen** |
 
 </div>
 

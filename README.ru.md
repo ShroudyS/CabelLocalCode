@@ -134,12 +134,10 @@
 
 <div align="center">
 
-| Установщик | Параметры |
-|:---:|:---:|
-| <img src="screenshots/installer-01-welcome.png" width="400" alt="Приветствие"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Параметры установки"> |
-| **Приветствие** | **Параметры установки** |
-| <img src="screenshots/installer-03-folder.png" width="400" alt="Папка установки"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Настройка Ollama"> |
-| **Папка установки** | **Ollama** |
+| Установщик |
+|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Приветствие"> |
+| **Приветствие** |
 
 </div>
 

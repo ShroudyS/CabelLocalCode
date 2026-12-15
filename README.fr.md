@@ -118,12 +118,10 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 <div align="center">
 
-| Installateur | Options |
-|:---:|:---:|
-| <img src="screenshots/installer-01-welcome.png" width="400" alt="Bienvenue"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Options d'installation"> |
-| **Bienvenue** | **Options d'installation** |
-| <img src="screenshots/installer-03-folder.png" width="400" alt="Dossier d'installation"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Configurer Ollama"> |
-| **Dossier d'installation** | **Ollama** |
+| Installateur |
+|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Bienvenue"> |
+| **Bienvenue** |
 
 </div>
 

@@ -134,11 +134,10 @@
 
 <div align="center">
 
-| 安装向导 | 安装选项 |
-|:---:|:---:|
-| <img src="screenshots/installer-01-welcome.png" width="400" alt="安装向导"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="安装选项"> |
-| **安装目录** | **Ollama 设置** |
-| <img src="screenshots/installer-03-folder.png" width="400" alt="安装目录"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Ollama 设置"> |
+| 安装向导 |
+|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="安装向导"> |
+| **安装向导** |
 
 </div>
 

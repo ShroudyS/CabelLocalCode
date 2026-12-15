@@ -118,12 +118,10 @@ Los modelos se ejecutan en tu propio equipo y la app les da una gran interfaz. T
 
 <div align="center">
 
-| Instalador | Opciones |
-|:---:|:---:|
-| <img src="screenshots/installer-01-welcome.png" width="400" alt="Bienvenida"> | <img src="screenshots/installer-02-install-mode.png" width="400" alt="Opciones de instalacion"> |
-| **Bienvenida** | **Opciones de instalacion** |
-| <img src="screenshots/installer-03-folder.png" width="400" alt="Carpeta de instalacion"> | <img src="screenshots/installer-04-ollama.png" width="400" alt="Configurar Ollama"> |
-| **Carpeta de instalacion** | **Ollama** |
+| Instalador |
+|:---:|
+| <img src="screenshots/installer-01-welcome.png" width="400" alt="Bienvenida"> |
+| **Bienvenida** |
 
 </div>
 
