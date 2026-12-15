@@ -2,6 +2,24 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.0.1 - 2026-12-15
+
+This release fixes the terminal windows that flashed when the Local AI panel started Ollama, and ships the model management controls in the build you install.
+
+### Fixes
+
+- **No more console windows.** Opening the Local AI panel no longer opens a burst of command prompt windows. The panel now starts the Ollama desktop app instead of spawning `ollama serve` detached: on Windows a detached console process is given a console window of its own, and `windowsHide` cannot suppress it because `CREATE_NO_WINDOW` is ignored together with `DETACHED_PROCESS`. The desktop app is a GUI process, so it starts silently and keeps running after CabelLocalCode closes.
+- **Fallback for installs without the app.** If `ollama app.exe` is missing, the CLI server is started attached and hidden, so it cannot open a window either.
+
+### Local model management
+
+The panel reports what each local runtime holds and lets you act on it:
+
+- **Unload** a loaded model: it leaves memory and stays on disk.
+- **Delete** a downloaded model after a confirmation: it is removed from disk and can be downloaded again.
+- **Download** any catalog model with percent, a progress bar, and errors inline.
+- **Refresh** re-reads the hardware and the models, and starts a stopped Ollama.
+
 ## v1.0.0 - 2026-12-14
 
 The first release of CabelLocalCode: a local-first Windows desktop coding assistant that runs entirely on your own machine through Ollama.
