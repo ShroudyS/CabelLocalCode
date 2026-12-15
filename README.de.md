@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/Version-1.0.0-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/Version-1.0.1-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/Lizenz-MIT-22c55e?style=for-the-badge" alt="Lizenz">
 <img src="https://img.shields.io/badge/Plattform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plattform">
 <img src="https://img.shields.io/badge/100%25%20lokal-22c55e?style=for-the-badge" alt="100% lokal">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Beide Namen meinen diese App.
 
-> **Erste Version — 1.0.0.** Die Windows-App ist fertig: ausschließlich lokale Anbieter, das Local-AI-Panel, ein Katalog mit 53 Modellen und Download direkt in der App, Hardware-Kompatibilitätsprüfung, das neue blaue CLC-Design und ein Installer, der Ollama für dich einrichtet. macOS, Linux und das CLI folgen.
+> **Version 1.0.1. Das Local-AI-Panel öffnet beim Start von Ollama keine Eingabeaufforderungsfenster mehr, und lokale Modelle lassen sich jetzt verwalten: aus dem Arbeitsspeicher entladen, von der Festplatte löschen und Hardware sowie Modellliste neu einlesen. macOS, Linux und die CLI folgen.**
 
 ---
 
@@ -54,6 +54,7 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 - ✅ **Hardware-Prüfung** — jedes Modell zeigt, ob es **auf deinen PC passt** (CPU, RAM, VRAM)
 - 📥 **Modellstatus** — was heruntergeladen ist, was gerade geladen ist und wie stark das System belastet wird
 - 📊 **Local-AI-Panel** — aus der Seitenleiste geöffnet, mit Live-Werten zu CPU / RAM / VRAM, allen Modellen nach Status gruppiert und denselben Kompatibilitätsurteilen wie im Katalog
+- 🗂️ **Modellverwaltung** — ein geladenes Modell aus dem Arbeitsspeicher entladen oder ein heruntergeladenes von der Festplatte löschen, direkt im Local-AI-Panel
 - 🆕 **Neu-Markierung** — frisch geladene Modelle werden in der Liste markiert
 - 🔍 **Suche** — schneller Filter nach Name, Anbieter, Parameterzahl und Quantisierung
 - 🖥️ **Native Windows-App** — aufgeräumte Oberfläche ohne Terminal-Einrichtung
@@ -115,9 +116,9 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 
 | OS | Datei | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.0.exe` | ✅ Erste Version |
-| **macOS** | `CabelLocalCode-1.0.0.dmg` | 🚧 Geplant |
-| **Linux** | `CabelLocalCode-1.0.0.AppImage` | 🚧 Geplant |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.1.exe` | ✅ Aktuelle Version |
+| **macOS** | `CabelLocalCode-1.0.1.dmg` | 🚧 Geplant |
+| **Linux** | `CabelLocalCode-1.0.1.AppImage` | 🚧 Geplant |
 
 > 🪟 Diese Version ist nur für Windows (x64). macOS und Linux stehen auf der [Roadmap](#roadmap).
 

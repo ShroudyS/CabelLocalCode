@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.0-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.1-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/licence-MIT-22c55e?style=for-the-badge" alt="Licence">
 <img src="https://img.shields.io/badge/plateforme-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plateforme">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Les deux noms désignent la même application.
 
-> **Première version — 1.0.0.** L'application Windows est prête : fournisseurs locaux uniquement, panneau Local AI, catalogue de 53 modèles avec téléchargement intégré, vérification du matériel, nouveau thème bleu CLC et un installateur qui configure Ollama pour vous. macOS, Linux et la CLI arrivent ensuite.
+> **Version 1.0.1. Le panneau Local AI n'ouvre plus de fenêtres d'invite de commandes au démarrage d'Ollama, et les modèles locaux sont désormais gérables : décharger de la mémoire, supprimer du disque et actualiser le matériel ainsi que la liste des modèles. macOS, Linux et la CLI arrivent ensuite.**
 
 ---
 
@@ -54,6 +54,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 - ✅ **Vérification matérielle** — chaque modèle indique s'il **tient sur votre PC** (CPU, RAM, VRAM)
 - 📥 **États des modèles** — ce qui est téléchargé, ce qui est chargé et la charge produite
 - 📊 **Panneau Local AI** — ouvert depuis la barre latérale, avec CPU / RAM / VRAM en direct, tous les modèles groupés par état et les mêmes verdicts que le catalogue
+- 🗂️ **Gestion des modèles** — déchargez de la mémoire un modèle chargé ou supprimez du disque un modèle téléchargé, directement dans le panneau Local AI
 - 🆕 **Badge nouveau** — les modèles fraîchement téléchargés sont marqués dans la liste
 - 🔍 **Recherche** — filtrez par nom, fournisseur, paramètres et quantification
 - 🖥️ **Application Windows native** — interface soignée sans configuration du terminal
@@ -109,7 +110,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 ## Installation
 
-1. Lancez `CabelLocalCode-Setup-1.0.0.exe`.
+1. Lancez `CabelLocalCode-Setup-1.0.1.exe`.
 2. Choisissez le dossier d'installation, puis indiquez si l'installateur doit configurer **Ollama** ou utiliser un **dossier Ollama existant**.
 3. Ouvrez l'application, allez dans le **panneau Local AI** et téléchargez un modèle depuis le catalogue.
 

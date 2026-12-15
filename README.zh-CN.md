@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/版本-1.0.0-2563eb?style=for-the-badge" alt="版本">
+<img src="https://img.shields.io/badge/版本-1.0.1-2563eb?style=for-the-badge" alt="版本">
 <img src="https://img.shields.io/badge/许可证-MIT-22c55e?style=for-the-badge" alt="许可证">
 <img src="https://img.shields.io/badge/平台-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="平台">
 <img src="https://img.shields.io/badge/100%25%20本地-22c55e?style=for-the-badge" alt="100% 本地">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode。** 两个名字指的是同一个应用。
 
-> **首个版本 — 1.0.0。** Windows 桌面版已完成：仅本地提供商、Local AI 面板、包含 53 个模型的目录（可直接在应用内下载）、硬件兼容性检查、全新的蓝色 CLC 主题，以及会自动安装 Ollama 的安装程序。macOS、Linux 和 CLI 将在之后推出。
+> **版本 1.0.1。Local AI 面板启动 Ollama 时不再弹出命令提示符窗口，现在可以管理本地模型：从内存中卸载、从磁盘删除，以及刷新硬件和模型列表。macOS、Linux 和 CLI 稍后推出。**
 
 ---
 
@@ -54,6 +54,7 @@
 - ✅ **硬件检查** — 每个模型都会显示是否**适合你的电脑**（CPU、内存、显存）
 - 📥 **模型状态** — 已下载、当前已加载，以及对系统的负载
 - 📊 **Local AI 面板** — 从侧边栏打开，实时显示 CPU / 内存 / 显存压力，按状态分组的所有模型，并给出与目录相同的兼容性结论
+- 🗂️ **模型管理** — 直接在 Local AI 面板中从内存卸载已加载的模型，或从磁盘删除已下载的模型
 - 🆕 **新模型标记** — 刚下载的模型会在列表中标记
 - 🔍 **搜索** — 按名称、提供商、参数量和量化方式快速筛选
 - 🖥️ **原生 Windows 应用** — 干净的界面，无需配置终端
@@ -115,9 +116,9 @@
 
 | 系统 | 文件 | 状态 |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.0.exe` | ✅ 首个版本 |
-| **macOS** | `CabelLocalCode-1.0.0.dmg` | 🚧 计划中 |
-| **Linux** | `CabelLocalCode-1.0.0.AppImage` | 🚧 计划中 |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.1.exe` | ✅ 当前版本 |
+| **macOS** | `CabelLocalCode-1.0.1.dmg` | 🚧 计划中 |
+| **Linux** | `CabelLocalCode-1.0.1.AppImage` | 🚧 计划中 |
 
 > 🪟 本版本仅支持 Windows（x64）。macOS 和 Linux 见[路线图](#路线图)。
 

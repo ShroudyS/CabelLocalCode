@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.0-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.1-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **First release — 1.0.0.** The Windows desktop app is ready: local-only providers, the Local AI panel, a 53-model catalog with in-app downloads, hardware fit checks, the CLC rebrand, and a setup wizard that can install Ollama for you. macOS, Linux, and the CLI come next.
+> **Release 1.0.1. The Local AI panel no longer opens command prompt windows when it starts Ollama, and local models are now manageable: unload one from memory, delete it from disk, and refresh the hardware and model list. macOS, Linux, and the CLI come next.**
 
 ---
 
@@ -54,6 +54,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 - ✅ **Hardware compatibility check** — every model shows whether it **fits your PC** (CPU, RAM, VRAM)
 - 📥 **Model statuses** — what is downloaded, what is currently loaded, and how much load it puts on your system
 - 📊 **Local AI panel** — opens from the sidebar and shows live CPU / RAM / VRAM pressure, every model grouped by state, and the same compatibility verdicts as the catalog
+- 🗂️ **Model management** — unload a loaded model from memory or delete a downloaded one from disk, right in the Local AI panel
 - 🆕 **New model badge** — freshly downloaded models are marked in the list so you never lose track of them
 - 🔍 **Search** — quick filter by model name, provider, parameter count and quantization
 - 🖥️ **Native Windows Desktop App** — clean GUI with zero terminal setup required
@@ -115,9 +116,9 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 | OS | File | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.0.exe` | ✅ First release |
-| **macOS** | `CabelLocalCode-1.0.0.dmg` | 🚧 Planned |
-| **Linux** | `CabelLocalCode-1.0.0.AppImage` | 🚧 Planned |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.1.exe` | ✅ Current release |
+| **macOS** | `CabelLocalCode-1.0.1.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-1.0.1.AppImage` | 🚧 Planned |
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
