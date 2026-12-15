@@ -830,18 +830,22 @@ let attempted = 0
 
 /**
  * Brings a stopped Ollama back so the panel's refresh also revives the runtime. A running runtime answers first,
- * and a start already in flight is shared. Only the default endpoint is started: that is where `ollama serve` listens.
+ * and a start already in flight is shared. Only the default endpoint is started: that is where the runtime listens.
  */
 export async function ensureOllama(root: string): Promise<boolean> {
   if (await answering(root)) return true
   if (root !== rootURL(undefined, process.env.OLLAMA_HOST, 11434)) return false
   if (starting !== undefined) return starting
   if (Date.now() - attempted < startTimeout) return false
-  const binary = ollamaBinary()
-  if (binary === undefined) return false
+  const launch = ollamaLaunch()
+  if (launch === undefined) return false
 
   attempted = Date.now()
-  const child = spawn(binary, ["serve"], { detached: true, stdio: "ignore", windowsHide: true })
+  const child = spawn(launch.binary, launch.args, {
+    detached: launch.detached,
+    stdio: "ignore",
+    windowsHide: true,
+  })
   child.unref()
   starting = waitForRuntime(root)
   try {
@@ -867,14 +871,37 @@ async function answering(root: string) {
   return response?.ok === true
 }
 
-function ollamaBinary(): string | undefined {
+type Launch = {
+  readonly binary: string
+  readonly args: ReadonlyArray<string>
+  readonly detached: boolean
+}
+
+/**
+ * What to start when Ollama is not answering. The desktop app is the Windows entry point and a GUI process, so it
+ * opens no console window and keeps running after this server exits. The CLI server is the fallback for installs
+ * without it, and stays attached on Windows: a detached console process gets its own window there, because
+ * CREATE_NO_WINDOW is ignored together with DETACHED_PROCESS.
+ */
+function ollamaLaunch(): Launch | undefined {
   const local = process.env.LOCALAPPDATA
-  const candidates = [
+  const app = [
+    process.env.OLLAMA_APP,
+    local === undefined ? undefined : `${local}\\Programs\\Ollama\\ollama app.exe`,
+  ].find(isFile)
+  if (app !== undefined) return { binary: app, args: [], detached: true }
+
+  const serve = [
     process.env.OLLAMA_BIN,
     local === undefined ? undefined : `${local}\\Programs\\Ollama\\ollama.exe`,
     where(),
-  ]
-  return candidates.find((candidate) => candidate !== undefined && existsSync(candidate))
+  ].find(isFile)
+  if (serve === undefined) return undefined
+  return { binary: serve, args: ["serve"], detached: process.platform !== "win32" }
+}
+
+function isFile(candidate: string | undefined): candidate is string {
+  return candidate !== undefined && existsSync(candidate)
 }
 
 function where() {
