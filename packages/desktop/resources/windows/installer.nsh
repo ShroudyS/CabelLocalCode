@@ -221,9 +221,9 @@
         Return
       ${EndIf}
 
-      ; Start it so the catalog is ready on the app's first launch.
-      ${If} ${FileExists} "$LOCALAPPDATA\Programs\Ollama\ollama app.exe"
-        Exec '"$LOCALAPPDATA\Programs\Ollama\ollama app.exe"'
+      ; Start the server hidden so the catalog is ready on the app's first launch without opening the Ollama app window.
+      ${If} ${FileExists} "$LOCALAPPDATA\Programs\Ollama\ollama.exe"
+        ExecShell "open" '"$LOCALAPPDATA\Programs\Ollama\ollama.exe"' 'serve' SW_HIDE
       ${EndIf}
     FunctionEnd
   !endif

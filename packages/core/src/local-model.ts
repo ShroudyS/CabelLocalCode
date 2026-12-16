@@ -852,12 +852,7 @@ export async function ensureOllama(root: string): Promise<boolean> {
   if (launch === undefined) return false
 
   attempted = Date.now()
-  const child = spawn(launch.binary, launch.args, {
-    detached: launch.detached,
-    stdio: "ignore",
-    windowsHide: true,
-  })
-  child.unref()
+  startOllama(launch.binary)
   starting = waitForRuntime(root)
   try {
     return await starting
@@ -884,31 +879,44 @@ async function answering(root: string) {
 
 type Launch = {
   readonly binary: string
-  readonly args: ReadonlyArray<string>
-  readonly detached: boolean
 }
 
 /**
- * What to start when Ollama is not answering. The desktop app is the Windows entry point and a GUI process, so it
- * opens no console window and keeps running after this server exits. The CLI server is the fallback for installs
- * without it, and stays attached on Windows: a detached console process gets its own window there, because
- * CREATE_NO_WINDOW is ignored together with DETACHED_PROCESS.
+ * What to start when Ollama is not answering: the server binary directly, never the desktop app whose window
+ * would pop up. On Windows, only a detached process survives this server, and a detached console gets its own
+ * console window despite windowsHide; PowerShell's Start-Process launches it hidden and independent instead.
  */
 function ollamaLaunch(): Launch | undefined {
   const local = process.env.LOCALAPPDATA
-  const app = [
-    process.env.OLLAMA_APP,
-    local === undefined ? undefined : `${local}\\Programs\\Ollama\\ollama app.exe`,
-  ].find(isFile)
-  if (app !== undefined) return { binary: app, args: [], detached: true }
-
   const serve = [
     process.env.OLLAMA_BIN,
     local === undefined ? undefined : `${local}\\Programs\\Ollama\\ollama.exe`,
     where(),
   ].find(isFile)
-  if (serve === undefined) return undefined
-  return { binary: serve, args: ["serve"], detached: process.platform !== "win32" }
+  return serve === undefined ? undefined : { binary: serve }
+}
+
+function startOllama(binary: string) {
+  if (process.platform !== "win32") {
+    spawn(binary, ["serve"], { detached: true, stdio: "ignore", windowsHide: true }).unref()
+    return
+  }
+  spawn(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-WindowStyle",
+      "Hidden",
+      "-Command",
+      "Start-Process -FilePath $env:CLC_OLLAMA_BIN -ArgumentList 'serve' -WindowStyle Hidden",
+    ],
+    {
+      stdio: "ignore",
+      windowsHide: true,
+      env: { ...process.env, CLC_OLLAMA_BIN: binary },
+    },
+  ).unref()
 }
 
 function isFile(candidate: string | undefined): candidate is string {
