@@ -18,7 +18,7 @@ export const LocalModelGroup = HttpApiGroup.make("server.experimental.local")
           identifier: "experimental.local.report",
           summary: "Inspect local models",
           description:
-            "Describe the machine's CPU, RAM and GPUs, and every local model with its state, size and whether it fits. Downloading a model marks it seen, so it is new only until the next report. Experimental: may change without compatibility guarantees.",
+            "Describe the machine's CPU, RAM and GPUs, every local runtime and whether it answers, and every local model with its state, size and whether it fits. Downloading a model marks it seen, so it is new only until the next report. Experimental: may change without compatibility guarantees.",
           transform: (operation) => ({ ...operation, tags: ["experimental"] }),
         }),
       ),

@@ -245,6 +245,8 @@ export type LocalModelState = "loaded" | "ready" | "available" | "remote"
 
 export type LocalModelFit = "gpu" | "cpu" | "too-large" | "unknown"
 
+export type LocalModelRuntimeKind = "ollama" | "lmstudio" | "openai"
+
 export type LocalModelDownload = {
   model: string
   status: string
@@ -942,6 +944,8 @@ export type LocalModelCatalogEntry = {
   installed: boolean
   fit: LocalModelFit
 }
+
+export type LocalModelRuntime = { providerID: ProviderID; kind: LocalModelRuntimeKind; url: string; online: boolean }
 
 export type GenerateVideoRunning = { id: GenerateVideoID; status: "running" }
 
@@ -2605,12 +2609,16 @@ export type SessionMessageToolStateError1 = {
   metadata?: { [x: string]: JsonValue }
 }
 
-export type LocalModelReport = { hardware: LocalModelHardware; models: Array<LocalModelInfo> }
-
 export type LocalModelCatalog = {
   supported: boolean
   entries: Array<LocalModelCatalogEntry>
   downloads: Array<LocalModelDownload>
+}
+
+export type LocalModelReport = {
+  hardware: LocalModelHardware
+  models: Array<LocalModelInfo>
+  runtimes: Array<LocalModelRuntime>
 }
 
 export type GenerateVideoCreateResponse = { data: GenerateVideoRunning }

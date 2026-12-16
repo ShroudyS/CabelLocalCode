@@ -1,15 +1,18 @@
 import { createMemo, For, Show, type Component } from "solid-js"
+import { createStore } from "solid-js/store"
 import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
-import { Dialog, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
+import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from "@opencode/ui/dialog"
 import { Icon } from "@opencode/ui/icon"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Loader } from "@opencode/ui/loader"
 import { TextInput } from "@opencode/ui/text-input"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
+import { useServerSDK } from "@/runtime/server/client"
 import { ServerProvider } from "@/runtime/server/current"
 import { useServers } from "@/runtime/server/registry"
+import { showToast } from "@/shell/notifications/toast"
 import { CollapsedSidebarToggleSpace } from "@/shell/sidebar-toggle"
 import {
   createLocalAIController,
@@ -18,6 +21,7 @@ import {
   type Download,
   type Group,
   type Model,
+  type Runtime,
 } from "./model"
 
 // The panel reads hardware and models through a server, so it mounts inside that server's context, as Home's tip does.
@@ -50,6 +54,9 @@ const LocalAIPanel: Component = () => {
       <DeleteModelDialog name={model.name} onConfirm={() => controller.remove.mutate(model.id)} />
     ))
 
+  const editRuntime = (runtime: Runtime) =>
+    dialog.show(() => <EditRuntimeDialog runtime={runtime} controller={controller} />)
+
   return (
     <div
       data-slot="local-ai-panel"
@@ -79,7 +86,7 @@ const LocalAIPanel: Component = () => {
       </div>
 
       <div data-scrollable class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        <Show when={controller.report.isError} fallback={<Content controller={controller} onConnect={openCustomProvider} onDelete={confirmDelete} />}>
+        <Show when={controller.report.isError} fallback={<Content controller={controller} onConnect={openCustomProvider} onDelete={confirmDelete} onEditRuntime={editRuntime} />}>
           <div class="mx-auto flex w-full max-w-[440px] flex-col items-center gap-3 py-16 text-center">
             <span class="text-v2-icon-icon-muted">
               <Icon name="outline-brain" />
@@ -102,6 +109,7 @@ const Content: Component<{
   controller: ReturnType<typeof createLocalAIController>
   onConnect: () => void
   onDelete: (model: Model) => void
+  onEditRuntime: (runtime: Runtime) => void
 }> = (props) => {
   const language = useLanguage()
 
@@ -117,6 +125,7 @@ const Content: Component<{
     >
       <div class="mx-auto flex w-full max-w-[720px] flex-col gap-4 pt-1">
         <Hardware controller={props.controller} />
+        <Runtimes controller={props.controller} onEdit={props.onEditRuntime} />
         <Show
           when={props.controller.models().length > 0 || props.controller.catalogEntries().length > 0}
           fallback={
@@ -232,6 +241,57 @@ const Hardware: Component<{ controller: ReturnType<typeof createLocalAIControlle
           </p>
         </section>
       )}
+    </Show>
+  )
+}
+
+const Runtimes: Component<{
+  controller: ReturnType<typeof createLocalAIController>
+  onEdit: (runtime: Runtime) => void
+}> = (props) => {
+  const language = useLanguage()
+
+  return (
+    <Show when={props.controller.runtimes().length > 0}>
+      <section
+        class="flex flex-col gap-3 rounded-lg bg-v2-background-bg-layer-01 p-3"
+        aria-label={language.t("localAI.runtimes.title")}
+      >
+        <h2 class="text-[13px] leading-4 font-[530] tracking-[-0.04px] text-v2-text-text-base">
+          {language.t("localAI.runtimes.title")}
+        </h2>
+        <For each={props.controller.runtimes()}>
+          {(runtime) => (
+            <div class="flex min-w-0 items-center gap-2">
+              <span
+                class="h-2 w-2 shrink-0 rounded-full"
+                classList={{
+                  "bg-v2-state-fg-success": runtime.online,
+                  "bg-v2-text-text-faint": !runtime.online,
+                }}
+                aria-hidden="true"
+              />
+              <span class="shrink-0 text-[13px] leading-4 font-[530] text-v2-text-text-base">
+                {language.t(`localAI.runtime.${runtime.kind}`)}
+              </span>
+              <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-muted">
+                {language.t(runtime.online ? "localAI.runtime.running" : "localAI.runtime.stopped")}
+              </span>
+              <div class="flex-1" />
+              <span
+                class="min-w-0 truncate text-[12px] leading-4 text-v2-text-text-faint"
+                dir="ltr"
+                title={runtime.url}
+              >
+                {runtime.url}
+              </span>
+              <Button variant="ghost" size="small" onClick={() => props.onEdit(runtime)}>
+                {language.t("localAI.runtime.edit")}
+              </Button>
+            </div>
+          )}
+        </For>
+      </section>
     </Show>
   )
 }
@@ -521,4 +581,159 @@ const DeleteModelDialog: Component<{ name: string; onConfirm: () => void }> = (p
       </DialogFooter>
     </Dialog>
   )
+}
+
+type EndpointPhase = "idle" | "saving" | "invalidURL" | "failed"
+
+const EditRuntimeDialog: Component<{
+  runtime: Runtime
+  controller: ReturnType<typeof createLocalAIController>
+}> = (props) => {
+  const language = useLanguage()
+  const dialog = useDialog()
+  const sdk = useServerSDK()
+
+  const [state, set] = createStore<{ url: string; phase: EndpointPhase }>({
+    url: props.runtime.url,
+    phase: "idle",
+  })
+
+  const name = () => language.t(`localAI.runtime.${props.runtime.kind}`)
+
+  const error = () => {
+    if (state.phase === "invalidURL") return language.t("localAI.endpoint.invalid")
+
+    if (state.phase === "failed") return language.t("localAI.endpoint.failed")
+
+    return undefined
+  }
+
+  const submit = async () => {
+    if (state.phase === "saving") return
+
+    const url = localServerURL(state.url)
+
+    if (url === undefined) {
+      set("phase", "invalidURL")
+
+      return
+    }
+
+    set("phase", "saving")
+
+    try {
+      // The config update replaces a provider's settings object, so keep every other setting the provider has.
+      const entries = await sdk.api.config.get()
+
+      const existing = entries
+        .flatMap((entry) => (entry.type === "document" ? [entry.info.providers?.[props.runtime.providerID]] : []))
+        .find((provider) => provider !== undefined)
+
+      await sdk.api.experimental.config.update({
+        providers: {
+          [props.runtime.providerID]: { settings: { ...existing?.settings, baseURL: url } },
+        },
+      })
+    } catch {
+      set("phase", "failed")
+
+      return
+    }
+
+    props.controller.refresh()
+    showToast({ variant: "success", title: language.t("localAI.endpoint.saved") })
+    dialog.close()
+  }
+
+  const keyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.isComposing) return
+
+    event.preventDefault()
+    void submit()
+  }
+
+  return (
+    <Dialog fit>
+      <DialogHeader hideClose>
+        <DialogTitleGroup
+          title={language.t("localAI.endpoint.title")}
+          description={language.t("localAI.endpoint.description", { name: name() })}
+        />
+      </DialogHeader>
+      <DialogBody class="flex w-full min-w-0 flex-1 flex-col gap-2 px-4 pt-4 pb-2">
+        <label
+          for="dialog-local-runtime-url"
+          class="text-[12px] leading-4 font-[440] text-v2-text-text-muted"
+        >
+          {language.t("localAI.endpoint.url")}
+        </label>
+        <TextInput
+          id="dialog-local-runtime-url"
+          type="text"
+          appearance="large"
+          class="!w-full self-stretch"
+          dir="ltr"
+          spellcheck={false}
+          autocapitalize="off"
+          value={state.url}
+          placeholder={language.t("localAI.endpoint.placeholder")}
+          invalid={state.phase === "invalidURL"}
+          disabled={state.phase === "saving"}
+          autofocus
+          onInput={(event) => {
+            set("url", event.currentTarget.value)
+
+            if (state.phase === "invalidURL") set("phase", "idle")
+          }}
+          onKeyDown={keyDown}
+        />
+        <Show when={error()}>
+          <span role="alert" class="text-[12px] leading-4 text-[color:var(--v2-state-fg-danger)]">
+            {error()}
+          </span>
+        </Show>
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="ghost" disabled={state.phase === "saving"} onClick={() => dialog.close()}>
+          {language.t("common.cancel")}
+        </Button>
+        <Button
+          variant="submit"
+          disabled={state.phase === "saving" || state.url.trim().length === 0}
+          onClick={() => void submit()}
+        >
+          {language.t("common.save")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  )
+}
+
+// Accepts a bare host:port as well as a full URL, and only returns an address on this PC that the panel can manage.
+function localServerURL(value: string) {
+  const trimmed = value.trim().replace(/\/+$/, "")
+
+  if (!trimmed) return
+
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`
+
+  if (!URL.canParse(candidate)) return
+
+  const url = new URL(candidate)
+
+  if (url.protocol !== "http:" && url.protocol !== "https:") return
+
+  const host = url.hostname
+
+  const local =
+    host === "localhost" ||
+    host === "0.0.0.0" ||
+    host === "::1" ||
+    host === "[::1]" ||
+    host.startsWith("127.") ||
+    host.endsWith(".localhost")
+
+  if (!local) return
+
+  return candidate
 }

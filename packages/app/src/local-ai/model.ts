@@ -9,6 +9,8 @@ import { showToast } from "@/shell/notifications/toast"
 
 export type Report = LocalModelReport
 
+export type Runtime = Report["runtimes"][number]
+
 export type Model = LocalModelInfo
 
 export type CatalogEntry = LocalModelCatalog["entries"][number]
@@ -100,7 +102,7 @@ export function createLocalAIController() {
           description: language.t("localAI.action.failed"),
         })
       },
-      onError: (error: unknown) =>
+      onError: (error) =>
         showToast({
           variant: "error",
           title: language.t("common.requestFailed"),
@@ -140,6 +142,8 @@ export function createLocalAIController() {
 
   const hardware = createMemo(() => report.data?.hardware)
 
+  const runtimes = createMemo(() => report.data?.runtimes ?? [])
+
   const pressure = createMemo(() => {
     const value = report.data
 
@@ -162,6 +166,7 @@ export function createLocalAIController() {
     report,
     catalog,
     hardware,
+    runtimes,
     pressure,
     models,
     filtered,

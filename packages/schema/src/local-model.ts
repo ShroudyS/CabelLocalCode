@@ -52,10 +52,27 @@ export const Info = Schema.Struct({
   isNew: Schema.Boolean,
 }).annotate({ identifier: "LocalModel.Info" })
 
+/** A local runtime the panel can inspect and point at another address. */
+export const RuntimeKind = Schema.Literals(["ollama", "lmstudio", "openai"]).annotate({
+  identifier: "LocalModel.RuntimeKind",
+})
+export type RuntimeKind = typeof RuntimeKind.Type
+
+export interface Runtime extends Schema.Schema.Type<typeof Runtime> {}
+export const Runtime = Schema.Struct({
+  providerID: Provider.ID,
+  kind: RuntimeKind,
+  /** Root URL the panel probes, for example http://127.0.0.1:11434. */
+  url: Schema.String,
+  /** True when the runtime answered the last probe. */
+  online: Schema.Boolean,
+}).annotate({ identifier: "LocalModel.Runtime" })
+
 export interface Report extends Schema.Schema.Type<typeof Report> {}
 export const Report = Schema.Struct({
   hardware: Hardware,
   models: Schema.Array(Info),
+  runtimes: Schema.Array(Runtime),
 }).annotate({ identifier: "LocalModel.Report" })
 
 /** A model the app offers to download, kept separate from what a runtime already holds. */
