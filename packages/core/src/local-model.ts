@@ -5,12 +5,14 @@ import { Option, Schema } from "effect"
 import { spawn, spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
 import os from "node:os"
+import { detectGpus } from "./local-gpu.js"
 
 export type Fit = LocalModel.Fit
 export type Gpu = LocalModel.Gpu
 export type Hardware = LocalModel.Hardware
 export type LocalModelInfo = LocalModel.Info
 export type Report = LocalModel.Report
+export type Runtime = LocalModel.Runtime
 export type CatalogEntry = LocalModel.CatalogEntry
 
 export type PullProgress = {
@@ -527,20 +529,34 @@ export async function inspect(
   known: ReadonlySet<string>,
 ): Promise<Report> {
   const hardware = detectHardware()
-  const probes = new Map<string, Map<string, Entry>>()
+  const probes = new Map<string, Probed>()
   await Promise.all(
     providers.map(async (provider) => {
       probes.set(provider.id, await probe(provider))
     }),
   )
+  const runtimes = providers.flatMap((provider): ReadonlyArray<Runtime> => {
+    const baseURL = providerBaseURL(provider)
+    if (baseURL !== undefined && !isLoopback(baseURL)) return []
+    const kind = providerKind(provider.id, baseURL)
+    return [
+      {
+        providerID: provider.id,
+        kind,
+        url: runtimeEndpoint(kind, baseURL),
+        online: probes.get(provider.id)?.online ?? false,
+      },
+    ]
+  })
   return {
     hardware,
     models: models
       .map((model) => {
         const probe = probes.get(model.providerID)
-        return classify(model, probe?.get(model.id) ?? probe?.get(""), hardware, known)
+        return classify(model, probe?.entries.get(model.id) ?? probe?.entries.get(""), hardware, known)
       })
       .toSorted(compare),
+    runtimes,
   }
 }
 
@@ -607,41 +623,36 @@ export function detectHardware(): Hardware {
     cpu: os.cpus()[0]?.model.trim() ?? "unknown CPU",
     ramTotal: os.totalmem(),
     ramFree: os.freemem(),
-    gpus: queryGpus(),
+    gpus: detectGpus(),
   }
 }
 
-function queryGpus(): ReadonlyArray<Gpu> {
-  const result = spawnSync(
-    "nvidia-smi",
-    ["--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"],
-    { encoding: "utf8", timeout: 3_000, windowsHide: true },
-  )
-  if (result.status !== 0 || !result.stdout) return []
-  return result.stdout
-    .trim()
-    .split(/\r?\n/)
-    .flatMap((line) => {
-      const [name, total, free] = line.split(",").map((part) => part.trim())
-      if (!name || !total || !free) return []
-      const totalBytes = Number(total) * 1024 * 1024
-      const freeBytes = Number(free) * 1024 * 1024
-      if (!Number.isFinite(totalBytes) || !Number.isFinite(freeBytes)) return []
-      return [{ name, total: totalBytes, free: freeBytes }]
-    })
+type Probed = {
+  readonly entries: Map<string, Entry>
+  readonly online: boolean
 }
 
-async function probe(provider: Provider.Info): Promise<Map<string, Entry>> {
-  const baseURL = typeof provider.settings?.baseURL === "string" ? provider.settings.baseURL : undefined
+function providerBaseURL(provider: Provider.Info) {
+  return typeof provider.settings?.baseURL === "string" ? provider.settings.baseURL : undefined
+}
+
+function runtimeEndpoint(kind: LocalModel.RuntimeKind, baseURL: string | undefined) {
+  if (kind === "ollama") return rootURL(baseURL, process.env.OLLAMA_HOST, 11434)
+  if (kind === "lmstudio") return rootURL(baseURL, process.env.LMSTUDIO_HOST, 1234)
+  return rootURL(baseURL, process.env.VLLM_HOST, 8000)
+}
+
+async function probe(provider: Provider.Info): Promise<Probed> {
+  const baseURL = providerBaseURL(provider)
   const remote = baseURL !== undefined && !isLoopback(baseURL)
-  if (remote) return new Map([["", { downloaded: true, loaded: false, remote: true }]])
+  if (remote) return { entries: new Map([["", { downloaded: true, loaded: false, remote: true }]]), online: false }
   const kind = providerKind(provider.id, baseURL)
-  if (kind === "ollama") return probeOllama(rootURL(baseURL, process.env.OLLAMA_HOST, 11434))
-  if (kind === "lmstudio") return probeLmStudio(rootURL(baseURL, process.env.LMSTUDIO_HOST, 1234))
-  return probeOpenAI(rootURL(baseURL, process.env.VLLM_HOST, 8000))
+  if (kind === "ollama") return probeOllama(runtimeEndpoint(kind, baseURL))
+  if (kind === "lmstudio") return probeLmStudio(runtimeEndpoint(kind, baseURL))
+  return probeOpenAI(runtimeEndpoint(kind, baseURL))
 }
 
-function providerKind(id: string, baseURL: string | undefined) {
+function providerKind(id: string, baseURL: string | undefined): LocalModel.RuntimeKind {
   if (id === "ollama" || id === "lmstudio") return id
   if (baseURL === undefined) return "openai"
   const port = URL.canParse(baseURL) ? new URL(baseURL).port : undefined
@@ -688,7 +699,7 @@ function isLoopback(value: string) {
   )
 }
 
-async function probeOllama(root: string) {
+async function probeOllama(root: string): Promise<Probed> {
   const entries = new Map<string, Entry>()
   const tags = await getJson(`${root}/api/tags`, OllamaTags)
   for (const model of tags?.models ?? []) {
@@ -715,10 +726,10 @@ async function probeOllama(root: string) {
       loadedOnGpu: model.size_vram > 0,
     })
   }
-  return entries
+  return { entries, online: tags !== undefined || running !== undefined }
 }
 
-async function probeLmStudio(root: string) {
+async function probeLmStudio(root: string): Promise<Probed> {
   const entries = new Map<string, Entry>()
   const response = await getJson(`${root}/api/v0/models`, LmStudioModels)
   for (const model of response?.data ?? []) {
@@ -729,14 +740,14 @@ async function probeLmStudio(root: string) {
       context: model.max_context_length,
     })
   }
-  return entries
+  return { entries, online: response !== undefined }
 }
 
-async function probeOpenAI(root: string) {
+async function probeOpenAI(root: string): Promise<Probed> {
   const entries = new Map<string, Entry>()
   const response = await getJson(`${root}/v1/models`, OpenAIModels)
   for (const model of response?.data ?? []) entries.set(model.id, { downloaded: true, loaded: false })
-  return entries
+  return { entries, online: response !== undefined }
 }
 
 async function getJson<A, I>(url: string, schema: Schema.Codec<A, I>): Promise<A | undefined> {
