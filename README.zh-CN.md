@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/版本-1.0.1-2563eb?style=for-the-badge" alt="版本">
+<img src="https://img.shields.io/badge/版本-1.0.2-2563eb?style=for-the-badge" alt="版本">
 <img src="https://img.shields.io/badge/许可证-MIT-22c55e?style=for-the-badge" alt="许可证">
 <img src="https://img.shields.io/badge/平台-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="平台">
 <img src="https://img.shields.io/badge/100%25%20本地-22c55e?style=for-the-badge" alt="100% 本地">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode。** 两个名字指的是同一个应用。
 
-> **版本 1.0.1。Local AI 面板启动 Ollama 时不再弹出命令提示符窗口，现在可以管理本地模型：从内存中卸载、从磁盘删除，以及刷新硬件和模型列表。macOS、Linux 和 CLI 稍后推出。**
+> **版本 1.0.2。Local AI 面板现在能识别电脑上的所有显卡——NVIDIA、AMD 或 Intel，也包括多块显卡同时存在；显示每个本地服务器处于 Running 还是 Stopped，并可直接在应用内修改服务器地址和端口，无需改动环境变量。**
 
 ---
 
@@ -55,6 +55,7 @@
 - 📥 **模型状态** — 已下载、当前已加载，以及对系统的负载
 - 📊 **Local AI 面板** — 从侧边栏打开，实时显示 CPU / 内存 / 显存压力，按状态分组的所有模型，并给出与目录相同的兼容性结论
 - 🗂️ **模型管理** — 直接在 Local AI 面板中从内存卸载已加载的模型，或从磁盘删除已下载的模型
+- 🖥️ **任意显卡、所有服务器** — 识别 NVIDIA、AMD 和 Intel 适配器（包括多块显卡），显示每个本地运行时的状态，并可在面板中直接修改其地址和端口
 - 🆕 **新模型标记** — 刚下载的模型会在列表中标记
 - 🔍 **搜索** — 按名称、提供商、参数量和量化方式快速筛选
 - 🖥️ **原生 Windows 应用** — 干净的界面，无需配置终端
@@ -116,9 +117,9 @@
 
 | 系统 | 文件 | 状态 |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.1.exe` | ✅ 当前版本 |
-| **macOS** | `CabelLocalCode-1.0.1.dmg` | 🚧 计划中 |
-| **Linux** | `CabelLocalCode-1.0.1.AppImage` | 🚧 计划中 |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.2.exe` | ✅ 当前版本 |
+| **macOS** | `CabelLocalCode-1.0.2.dmg` | 🚧 计划中 |
+| **Linux** | `CabelLocalCode-1.0.2.AppImage` | 🚧 计划中 |
 
 > 🪟 本版本仅支持 Windows（x64）。macOS 和 Linux 见[路线图](#路线图)。
 
@@ -167,7 +168,7 @@
 | **兼容性** | 🟢 显存 · ⚪ 仅 CPU · 🔴 太大 |
 | **操作** | 通过 Ollama **下载**、实时进度，或**已安装** |
 
-> 🔎 **Windows 检查方式** — 应用从系统读取 CPU 和内存，并通过 `nvidia-smi` 获取 NVIDIA 显卡的精确显存。无需终端或额外工具。
+> 🔎 **Windows 检查方式** — 应用从系统读取 CPU 和内存，通过 `nvidia-smi` 获取 NVIDIA 显卡的精确显存，并从 Windows WMI 和显示注册表读取 AMD、Intel 及其他适配器（Windows 记录时使用精确显存，否则使用 AdapterRAM）。无需终端或额外工具。
 
 ### Local AI 面板
 
@@ -176,6 +177,7 @@
 | 区块 | 显示内容 |
 |---|---|
 | **本机** | CPU 名称、已用 / 总内存、每块 GPU 的显存 |
+| **服务器** | 每个本地服务器的地址和 Running / Stopped 状态，以及修改 URL 的按钮 |
 | **负载** | 当前已加载模型占用的内存 |
 | **新增** | 自上次打开面板以来下载的模型 |
 | **已加载** | 提供商当前保存在内存中的模型 |

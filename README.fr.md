@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.1-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.2-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/licence-MIT-22c55e?style=for-the-badge" alt="Licence">
 <img src="https://img.shields.io/badge/plateforme-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plateforme">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Les deux noms désignent la même application.
 
-> **Version 1.0.1. Le panneau Local AI n'ouvre plus de fenêtres d'invite de commandes au démarrage d'Ollama, et les modèles locaux sont désormais gérables : décharger de la mémoire, supprimer du disque et actualiser le matériel ainsi que la liste des modèles. macOS, Linux et la CLI arrivent ensuite.**
+> **Version 1.0.2. Le panneau Local AI détecte désormais toutes les GPU du PC — NVIDIA, AMD ou Intel, y compris plusieurs cartes à la fois —, indique pour chaque serveur local s'il est Running ou Stopped et permet de changer son adresse et son port directement dans l'application, sans toucher aux variables d'environnement.**
 
 ---
 
@@ -55,6 +55,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 - 📥 **États des modèles** — ce qui est téléchargé, ce qui est chargé et la charge produite
 - 📊 **Panneau Local AI** — ouvert depuis la barre latérale, avec CPU / RAM / VRAM en direct, tous les modèles groupés par état et les mêmes verdicts que le catalogue
 - 🗂️ **Gestion des modèles** — déchargez de la mémoire un modèle chargé ou supprimez du disque un modèle téléchargé, directement dans le panneau Local AI
+- 🖥️ **Toute GPU, tous les serveurs** — détecte les adaptateurs NVIDIA, AMD et Intel (et plusieurs cartes), affiche l'état de chaque runtime local et permet de changer son adresse et son port directement dans le panneau
 - 🆕 **Badge nouveau** — les modèles fraîchement téléchargés sont marqués dans la liste
 - 🔍 **Recherche** — filtrez par nom, fournisseur, paramètres et quantification
 - 🖥️ **Application Windows native** — interface soignée sans configuration du terminal
@@ -110,7 +111,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 ## Installation
 
-1. Lancez `CabelLocalCode-Setup-1.0.1.exe`.
+1. Lancez `CabelLocalCode-Setup-1.0.2.exe`.
 2. Choisissez le dossier d'installation, puis indiquez si l'installateur doit configurer **Ollama** ou utiliser un **dossier Ollama existant**.
 3. Ouvrez l'application, allez dans le **panneau Local AI** et téléchargez un modèle depuis le catalogue.
 
@@ -139,7 +140,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 | **Compatibilité** | 🟢 VRAM · ⚪ CPU uniquement · 🔴 trop grand |
 | **Action** | **Télécharger** via Ollama, progression en direct ou **Installé** |
 
-> 🔎 **Comment Windows vérifie** — l'application lit le CPU et la RAM du système et interroge `nvidia-smi` pour la VRAM exacte des cartes NVIDIA. Aucun terminal ni outil supplémentaire.
+> 🔎 **Comment Windows vérifie** — l'application lit le CPU et la RAM du système, interroge `nvidia-smi` pour la VRAM exacte des cartes NVIDIA et lit les adaptateurs AMD, Intel et autres depuis WMI Windows et le registre d'affichage (VRAM exacte si Windows la conserve, AdapterRAM sinon). Aucun terminal ni outil supplémentaire.
 
 ### Modèles recommandés
 

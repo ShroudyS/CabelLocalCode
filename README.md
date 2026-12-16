@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.1-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.2-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **Release 1.0.1. The Local AI panel no longer opens command prompt windows when it starts Ollama, and local models are now manageable: unload one from memory, delete it from disk, and refresh the hardware and model list. macOS, Linux, and the CLI come next.**
+> **Release 1.0.2. The Local AI panel now sees every GPU on this PC — NVIDIA, AMD, or Intel, including several cards at once — shows whether each local server is Running or Stopped, and lets you change a server's address and port without touching environment variables.**
 
 ---
 
@@ -55,6 +55,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 - 📥 **Model statuses** — what is downloaded, what is currently loaded, and how much load it puts on your system
 - 📊 **Local AI panel** — opens from the sidebar and shows live CPU / RAM / VRAM pressure, every model grouped by state, and the same compatibility verdicts as the catalog
 - 🗂️ **Model management** — unload a loaded model from memory or delete a downloaded one from disk, right in the Local AI panel
+- 🖥️ **Any GPU, every server** — detects NVIDIA, AMD and Intel adapters (and several cards), shows each local runtime's status, and lets you change its address and port right in the panel
 - 🆕 **New model badge** — freshly downloaded models are marked in the list so you never lose track of them
 - 🔍 **Search** — quick filter by model name, provider, parameter count and quantization
 - 🖥️ **Native Windows Desktop App** — clean GUI with zero terminal setup required
@@ -116,9 +117,9 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 | OS | File | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.1.exe` | ✅ Current release |
-| **macOS** | `CabelLocalCode-1.0.1.dmg` | 🚧 Planned |
-| **Linux** | `CabelLocalCode-1.0.1.AppImage` | 🚧 Planned |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.2.exe` | ✅ Current release |
+| **macOS** | `CabelLocalCode-1.0.2.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-1.0.2.AppImage` | 🚧 Planned |
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
@@ -167,7 +168,7 @@ The built-in catalog shows, for every model:
 | **Compatibility** | 🟢 VRAM · ⚪ CPU only · 🔴 too large |
 | **Action** | **Download** through Ollama, live progress, or **Installed** |
 
-> 🔎 **How the Windows check works** — the app reads the CPU and RAM from the operating system and asks `nvidia-smi` for exact VRAM on NVIDIA cards. No terminal or extra tools needed.
+> 🔎 **How the Windows check works** — the app reads CPU and RAM from the operating system, asks `nvidia-smi` for exact VRAM on NVIDIA cards, and reads AMD, Intel, and other adapters from Windows WMI and the display registry (exact VRAM where Windows records it, AdapterRAM otherwise). No terminal or extra tools needed.
 
 ### Local AI panel
 
@@ -176,6 +177,7 @@ The sidebar's **Local AI** entry opens a live overview instead of a static list:
 | Block | Shows |
 |---|---|
 | **This PC** | CPU name, RAM used / total, each GPU's VRAM used / total |
+| **Servers** | each local server's address and whether it is Running or Stopped, with a button to change the URL |
 | **Load** | memory taken by the models that are loaded right now |
 | **New** | models downloaded since you last opened the panel |
 | **Loaded** | models a provider has in memory now |

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/Version-1.0.1-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/Version-1.0.2-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/Lizenz-MIT-22c55e?style=for-the-badge" alt="Lizenz">
 <img src="https://img.shields.io/badge/Plattform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plattform">
 <img src="https://img.shields.io/badge/100%25%20lokal-22c55e?style=for-the-badge" alt="100% lokal">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Beide Namen meinen diese App.
 
-> **Version 1.0.1. Das Local-AI-Panel öffnet beim Start von Ollama keine Eingabeaufforderungsfenster mehr, und lokale Modelle lassen sich jetzt verwalten: aus dem Arbeitsspeicher entladen, von der Festplatte löschen und Hardware sowie Modellliste neu einlesen. macOS, Linux und die CLI folgen.**
+> **Version 1.0.2. Das Local-AI-Panel erkennt jetzt jede GPU des PCs — NVIDIA, AMD oder Intel, auch mehrere Karten gleichzeitig —, zeigt für jeden lokalen Server Running oder Stopped an und lässt dich Adresse und Port direkt in der App ändern, ohne Umgebungsvariablen anzufassen.**
 
 ---
 
@@ -55,6 +55,7 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 - 📥 **Modellstatus** — was heruntergeladen ist, was gerade geladen ist und wie stark das System belastet wird
 - 📊 **Local-AI-Panel** — aus der Seitenleiste geöffnet, mit Live-Werten zu CPU / RAM / VRAM, allen Modellen nach Status gruppiert und denselben Kompatibilitätsurteilen wie im Katalog
 - 🗂️ **Modellverwaltung** — ein geladenes Modell aus dem Arbeitsspeicher entladen oder ein heruntergeladenes von der Festplatte löschen, direkt im Local-AI-Panel
+- 🖥️ **Jede GPU, jeder Server** — erkennt NVIDIA-, AMD- und Intel-Adapter (auch mehrere Karten), zeigt den Status jeder lokalen Laufzeit an und erlaubt es, Adresse und Port direkt im Panel zu ändern
 - 🆕 **Neu-Markierung** — frisch geladene Modelle werden in der Liste markiert
 - 🔍 **Suche** — schneller Filter nach Name, Anbieter, Parameterzahl und Quantisierung
 - 🖥️ **Native Windows-App** — aufgeräumte Oberfläche ohne Terminal-Einrichtung
@@ -116,9 +117,9 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 
 | OS | Datei | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.1.exe` | ✅ Aktuelle Version |
-| **macOS** | `CabelLocalCode-1.0.1.dmg` | 🚧 Geplant |
-| **Linux** | `CabelLocalCode-1.0.1.AppImage` | 🚧 Geplant |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.2.exe` | ✅ Aktuelle Version |
+| **macOS** | `CabelLocalCode-1.0.2.dmg` | 🚧 Geplant |
+| **Linux** | `CabelLocalCode-1.0.2.AppImage` | 🚧 Geplant |
 
 > 🪟 Diese Version ist nur für Windows (x64). macOS und Linux stehen auf der [Roadmap](#roadmap).
 
@@ -167,7 +168,7 @@ Der Katalog zeigt für jedes Modell:
 | **Kompatibilität** | 🟢 VRAM · ⚪ nur CPU · 🔴 zu groß |
 | **Aktion** | **Herunterladen** über Ollama, Live-Fortschritt oder **Installiert** |
 
-> 🔎 **So prüft Windows** — die App liest CPU und RAM vom System und fragt `nvidia-smi` nach dem genauen VRAM von NVIDIA-Karten. Terminal oder Zusatzwerkzeuge sind nicht nötig.
+> 🔎 **So prüft Windows** — die App liest CPU und RAM vom System, fragt `nvidia-smi` nach dem genauen VRAM von NVIDIA-Karten und liest AMD-, Intel- und andere Adapter aus Windows-WMI und der Display-Registry (genauer VRAM, wenn Windows ihn speichert, sonst AdapterRAM). Terminal oder Zusatzwerkzeuge sind nicht nötig.
 
 ### Local-AI-Panel
 
@@ -176,6 +177,7 @@ Der Eintrag **Local AI** in der Seitenleiste öffnet eine Live-Übersicht statt 
 | Block | Zeigt |
 |---|---|
 | **Dieser PC** | CPU-Name, belegter / gesamter RAM, VRAM jeder GPU |
+| **Server** | Adresse jedes lokalen Servers und Status Running / Stopped, mit Schaltfläche zum Ändern der URL |
 | **Last** | Speicher der aktuell geladenen Modelle |
 | **Neu** | Modelle, die seit dem letzten Öffnen geladen wurden |
 | **Geladen** | Modelle, die ein Anbieter gerade im Speicher hält |

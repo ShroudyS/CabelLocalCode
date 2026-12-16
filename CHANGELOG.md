@@ -2,6 +2,16 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.0.2 - 2026-12-16
+
+This release polishes local AI for any GPU and makes servers easier to see and move.
+
+### Highlights
+
+- **Any GPU, exact VRAM.** Hardware detection now covers NVIDIA, AMD, Intel and other adapters, including machines with several cards. `nvidia-smi` still provides exact total and free VRAM for NVIDIA; for everything else the app queries Windows WMI and reads `HardwareInformation.qwMemorySize` from the display class registry, falling back to `AdapterRAM` only when Windows stores no size. Virtual display adapters are filtered out, and every real card is listed largest VRAM first.
+- **Server status in Local AI.** The panel now lists each local runtime with its address, a green or grey dot, and a `Running` or `Stopped` label. The status comes from the same probes that already read the model lists, so it costs no extra network request.
+- **Change the address or port in the app.** Every local runtime has a button that opens a small dialog to edit its URL (validated as a local `http://host:port` address). Saving updates the provider's settings through `config.update`, keeps its other settings, and refreshes the report. Non-local providers and `OLLAMA_HOST` stay untouched.
+
 ## v1.0.1 - 2026-12-15
 
 This release fixes the terminal windows that flashed when the Local AI panel started Ollama, and ships the model management controls in the build you install.
