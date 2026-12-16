@@ -1,4 +1,4 @@
-import { createMemo, For, Show, type Component } from "solid-js"
+import { createMemo, createSignal, For, Show, type Component } from "solid-js"
 import { createStore } from "solid-js/store"
 import { Button } from "@opencode/ui/button"
 import { useDialog } from "@opencode/ui/context/dialog"
@@ -9,6 +9,7 @@ import { Loader } from "@opencode/ui/loader"
 import { TextInput } from "@opencode/ui/text-input"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
+import { usePlatform } from "@/runtime/platform/platform"
 import { useServerSDK } from "@/runtime/server/client"
 import { ServerProvider } from "@/runtime/server/current"
 import { useServers } from "@/runtime/server/registry"
@@ -43,10 +44,41 @@ export const LocalAIScreen: Component = () => {
 const LocalAIPanel: Component = () => {
   const controller = createLocalAIController()
   const language = useLanguage()
+  const platform = usePlatform()
   const dialog = useDialog()
+  const [copying, setCopying] = createSignal(false)
 
   const openCustomProvider = () => {
     void import("@/providers/custom/dialog").then((module) => dialog.show(() => <module.DialogAddOpenAICompatible />))
+  }
+
+  const copyDiagnostics = async () => {
+    if (copying()) return
+
+    const text = controller.diagnostics()
+
+    const write = platform.writeClipboardText
+      ? platform.writeClipboardText(text)
+      : navigator.clipboard?.writeText(text)
+
+    if (!write) {
+      showToast({ variant: "error", title: language.t("localAI.diagnostics.failed") })
+
+      return
+    }
+
+    setCopying(true)
+
+    const copied = await write.then(
+      () => true,
+      () => false,
+    )
+
+    setCopying(false)
+    showToast({
+      variant: copied ? "success" : "error",
+      title: language.t(copied ? "localAI.diagnostics.copied" : "localAI.diagnostics.failed"),
+    })
   }
 
   const confirmDelete = (model: Model) =>
@@ -72,6 +104,17 @@ const LocalAIPanel: Component = () => {
           {language.t("localAI.panelTitle")}
         </h1>
         <div class="flex-1" />
+        <Tooltip placement="bottom" value={language.t("localAI.diagnostics.copy")}>
+          <IconButton
+            type="button"
+            variant="ghost-muted"
+            size="large"
+            icon={<Icon name="copy" />}
+            onClick={() => void copyDiagnostics()}
+            aria-label={language.t("localAI.diagnostics.copy")}
+            disabled={copying() || controller.report.isPending}
+          />
+        </Tooltip>
         <Tooltip placement="bottom" value={language.t("localAI.refresh")}>
           <IconButton
             type="button"

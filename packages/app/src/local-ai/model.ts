@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query"
 import { createEffect, createMemo, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useLanguage } from "@/runtime/i18n/language"
+import { usePlatform } from "@/runtime/platform/platform"
 import { formatServerError } from "@/runtime/server/errors"
 import { useServerSDK } from "@/runtime/server/client"
 import { showToast } from "@/shell/notifications/toast"
@@ -25,6 +26,7 @@ export function createLocalAIController() {
   const sdk = useServerSDK()
   const cache = useQueryClient()
   const language = useLanguage()
+  const platform = usePlatform()
   const [state, set] = createStore({ query: "" })
 
   const report = useQuery(() => ({
@@ -162,12 +164,55 @@ export function createLocalAIController() {
     }
   })
 
+  // Plain text for a support request: what the app runs on, what it found, and where each runtime listens.
+  const diagnostics = createMemo(() => {
+    const value = report.data
+
+    const lines = [
+      "CabelLocalCode diagnostics",
+      `Version: ${platform.version ?? "unknown"}`,
+      `Platform: ${platform.platform}${platform.os === undefined ? "" : ` (${platform.os})`}`,
+      `User agent: ${navigator.userAgent}`,
+    ]
+
+    if (!value) return lines.join("\n")
+
+    lines.push(`CPU: ${value.hardware.cpu}`)
+    lines.push(
+      `RAM: ${formatBytes(value.hardware.ramTotal - value.hardware.ramFree)} used of ${formatBytes(value.hardware.ramTotal)}`,
+    )
+
+    if (value.hardware.gpus.length === 0) lines.push("GPU: none detected")
+
+    for (const gpu of value.hardware.gpus)
+      lines.push(`GPU: ${gpu.name} — ${formatBytes(gpu.free)} free of ${formatBytes(gpu.total)}`)
+
+    lines.push("", `Servers: ${value.runtimes.length}`)
+
+    if (value.runtimes.length === 0) lines.push("None reported")
+
+    for (const runtime of value.runtimes)
+      lines.push(
+        `- ${runtime.kind} (${runtime.providerID}): ${runtime.online ? "running" : "stopped"} at ${runtime.url}`,
+      )
+
+    lines.push("", `Models: ${value.models.length}`)
+
+    for (const model of value.models)
+      lines.push(
+        `- ${model.providerID}/${model.id}: ${model.state}${model.size === undefined ? "" : `, ${formatBytes(model.size)}`}`,
+      )
+
+    return lines.join("\n")
+  })
+
   return {
     report,
     catalog,
     hardware,
     runtimes,
     pressure,
+    diagnostics,
     models,
     filtered,
     catalogEntries,

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.2-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.3-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/licence-MIT-22c55e?style=for-the-badge" alt="Licence">
 <img src="https://img.shields.io/badge/plateforme-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plateforme">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Les deux noms désignent la même application.
 
-> **Version 1.0.2. Le panneau Local AI détecte désormais toutes les GPU du PC — NVIDIA, AMD ou Intel, y compris plusieurs cartes à la fois —, indique pour chaque serveur local s'il est Running ou Stopped et permet de changer son adresse et son port directement dans l'application, sans toucher aux variables d'environnement.**
+> **Version 1.0.3. CabelLocalCode vérifie au démarrage si une version plus récente est disponible et affiche une bannière discrète avec le lien de l'installateur. Le panneau Local AI dispose aussi d'un bouton Copy diagnostics qui copie dans le presse-papiers le système, la version de CLC, les GPU et la VRAM, l'état et les ports des serveurs locaux et les modèles installés.**
 
 ---
 
@@ -111,7 +111,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 ## Installation
 
-1. Lancez `CabelLocalCode-Setup-1.0.2.exe`.
+1. Lancez `CabelLocalCode-Setup-1.0.3.exe`.
 2. Choisissez le dossier d'installation, puis indiquez si l'installateur doit configurer **Ollama** ou utiliser un **dossier Ollama existant**.
 3. Ouvrez l'application, allez dans le **panneau Local AI** et téléchargez un modèle depuis le catalogue.
 

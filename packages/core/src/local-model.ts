@@ -1,6 +1,6 @@
 import { LocalModel } from "@opencode/schema/local-model"
 import type { Model } from "@opencode/schema/model"
-import type { Provider } from "@opencode/schema/provider"
+import { Provider } from "@opencode/schema/provider"
 import { Option, Schema } from "effect"
 import { spawn, spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
@@ -535,7 +535,7 @@ export async function inspect(
       probes.set(provider.id, await probe(provider))
     }),
   )
-  const runtimes = providers.flatMap((provider): ReadonlyArray<Runtime> => {
+  const runtimes: Runtime[] = providers.flatMap((provider) => {
     const baseURL = providerBaseURL(provider)
     if (baseURL !== undefined && !isLoopback(baseURL)) return []
     const kind = providerKind(provider.id, baseURL)
@@ -548,6 +548,13 @@ export async function inspect(
       },
     ]
   })
+  // The managed Ollama is the default runtime, and its provider only registers after it discovers a model. Report the
+  // endpoint anyway, so the panel and diagnostics show where it listens before the first pull.
+  if (runtimes.length === 0) {
+    const root = ollamaEndpoint(providers) ?? rootURL(undefined, process.env.OLLAMA_HOST, 11434)
+    const probe = await probeOllama(root)
+    runtimes.push({ providerID: Provider.ID.make("ollama"), kind: "ollama", url: root, online: probe.online })
+  }
   return {
     hardware,
     models: models

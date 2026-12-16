@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/версия-1.0.2-2563eb?style=for-the-badge" alt="Версия">
+<img src="https://img.shields.io/badge/версия-1.0.3-2563eb?style=for-the-badge" alt="Версия">
 <img src="https://img.shields.io/badge/лицензия-MIT-22c55e?style=for-the-badge" alt="Лицензия">
 <img src="https://img.shields.io/badge/платформа-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Платформа">
 <img src="https://img.shields.io/badge/100%25%20локально-22c55e?style=for-the-badge" alt="100% локально">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Оба имени означают одно приложение.
 
-> **Релиз 1.0.2. Панель Local AI теперь видит все видеокарты компьютера — NVIDIA, AMD и Intel, в том числе несколько сразу, — показывает, запущен ли каждый локальный сервер (Running / Stopped), и позволяет сменить адрес и порт сервера прямо из приложения, не трогая переменные окружения.**
+> **Релиз 1.0.3. CabelLocalCode теперь проверяет наличие новой версии при запуске и показывает тихий баннер со ссылкой на установщик, если обновление доступно. В панели Local AI появилась кнопка Copy diagnostics: она копирует в буфер обмена ОС, версию CLC, видеоадаптеры и VRAM, статусы и порты локальных серверов, а также установленные модели.**
 
 ---
 
@@ -117,9 +117,9 @@
 
 | ОС | Файл | Статус |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.2.exe` | ✅ Актуальный релиз |
-| **macOS** | `CabelLocalCode-1.0.2.dmg` | 🚧 В планах |
-| **Linux** | `CabelLocalCode-1.0.2.AppImage` | 🚧 В планах |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.3.exe` | ✅ Актуальный релиз |
+| **macOS** | `CabelLocalCode-1.0.3.dmg` | 🚧 В планах |
+| **Linux** | `CabelLocalCode-1.0.3.AppImage` | 🚧 В планах |
 
 > 🪟 Этот релиз только для Windows (x64). macOS и Linux — в [планах](#планы).
 

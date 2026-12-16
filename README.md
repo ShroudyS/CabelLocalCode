@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.2-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.0.3-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **Release 1.0.2. The Local AI panel now sees every GPU on this PC — NVIDIA, AMD, or Intel, including several cards at once — shows whether each local server is Running or Stopped, and lets you change a server's address and port without touching environment variables.**
+> **Release 1.0.3. CabelLocalCode now checks for a newer release when it starts and shows a quiet banner with the installer link when one is available. The Local AI panel also has a Copy diagnostics button that puts your OS, CLC version, GPU and VRAM, local server status and ports, and installed models on the clipboard.**
 
 ---
 
@@ -117,9 +117,9 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 | OS | File | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.2.exe` | ✅ Current release |
-| **macOS** | `CabelLocalCode-1.0.2.dmg` | 🚧 Planned |
-| **Linux** | `CabelLocalCode-1.0.2.AppImage` | 🚧 Planned |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.3.exe` | ✅ Current release |
+| **macOS** | `CabelLocalCode-1.0.3.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-1.0.3.AppImage` | 🚧 Planned |
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 

@@ -2,6 +2,16 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.0.3 - 2026-12-17
+
+This release adds a quiet update notice and one-click diagnostics, and shows the default Ollama server before the first model is pulled.
+
+### Highlights
+
+- **Update check at startup.** CabelLocalCode asks GitHub for the latest release when the window opens. When it is newer than the running build, a quiet corner banner offers the installer; it never blocks the app and can be dismissed with Later.
+- **Copy diagnostics.** The Local AI panel header has a copy button that puts a plain-text report on the clipboard: CLC version, platform, CPU and RAM, each GPU with its total and free VRAM, every local server with its status and URL, and the installed models with their sizes.
+- **Default server before the first pull.** The report now includes the managed Ollama endpoint (`http://127.0.0.1:11434` unless configured otherwise) even before the runtime has discovered a model, so the Servers block and diagnostics show it right away.
+
 ## v1.0.2 - 2026-12-16
 
 This release polishes local AI for any GPU and makes servers easier to see and move.
