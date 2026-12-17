@@ -4,14 +4,43 @@ Release notes for CabelLocalCode, newest first.
 
 ## v1.1.0 - 2026-12-17
 
-This release adds a Hugging Face GGUF browser and context window control, and fixes the 404 error when chatting with local models.
+This release adds a Hugging Face GGUF browser, KV-cache and VRAM estimates, configurable context windows, and a durable fix for the 404 error when chatting with local models.
 
 ### Highlights
 
 - **Hugging Face GGUF tab.** The Local AI panel now has Installed and Hugging Face tabs. Search public GGUF repositories, sort by downloads or recent updates, and open a repository to see every quantization with its exact file size.
-- **VRAM and KV-cache estimates.** Each quantization shows whether the weights plus the chosen context fit in free VRAM, fit tightly in total VRAM, run on CPU RAM, or are too large. CLC reads the GGUF header to estimate the KV cache per token and the model's maximum context length.
-- **Context window presets.** Choose a 4K, 8K, 16K, or 32K context window (8192 tokens by default) before downloading or for any downloaded Ollama model. CLC saves the setting through Ollama's `/api/create` and reloads the model.
-- **Fixed 404 when chatting.** OpenAI-compatible local providers now normalize their chat base URL to `/v1`, so requests reach Ollama instead of failing with 404.
+- **VRAM and KV-cache estimates.** CLC reads each GGUF header for the maximum context length and estimates KV-cache size per token. Every quantization shows whether the weights plus the chosen context fit in free VRAM, fit tightly in total VRAM, run on CPU RAM, or are too large.
+- **Context window presets.** Choose a 4K, 8K, 16K, or 32K context window (8K by default) before downloading an HF model or for any downloaded Ollama model. CLC saves the setting through Ollama's `/api/create` and reloads the model.
+- **Fixed 404 when chatting.** Local OpenAI-compatible providers normalize their chat base URL to `/v1` during discovery and again when provider or model settings are read from config, so requests reach Ollama's `/v1/chat/completions` instead of returning 404.
+
+### Hugging Face GGUF browser
+
+- The Local AI panel now has **Installed** and **Hugging Face** tabs.
+- Search public Hugging Face GGUF repositories from the panel, sort by downloads or recent updates, and see download and like counts for each result.
+- Open a repository to list every published GGUF quantization (for example Q4_K_M, Q5_K_M, Q8_0) with its exact file size.
+- Quantizations already present in Ollama are marked as installed; each row can be downloaded straight into Ollama with progress and inline errors.
+
+### Memory and fit estimates
+
+- CLC reads the GGUF header from the repository to find the model's maximum context length and estimate the KV-cache memory per token.
+- Each quantization shows its file size, the estimated KV cache at the selected context window, and the combined memory requirement.
+- Fit badges compare the requirement with your GPU memory: **VRAM** fits in free VRAM, **Tight VRAM** fits only in total VRAM, **CPU only** does not fit in VRAM, plus **Too large** and **Unknown size**.
+- Estimates update when you change the context window, before you start a download.
+
+### Context window presets
+
+- Choose 4K, 8K, 16K, or 32K tokens (4096, 8192, 16384, or 32768; 8192 by default).
+- In the Hugging Face tab the selector drives the memory estimates and the context stored with a downloaded quantization.
+- For installed Ollama models, the Installed tab has a Context selector. Changing it applies the value via Ollama's `/api/create` and reloads the model; an existing custom context remains selectable.
+- Context controls appear only for the managed Ollama runtime; other local runtimes stay read-only.
+
+### Fixed 404 when chatting with local models
+
+- The error `Provider request failed with HTTP 404: 404 page not found` happened because discovery produced a `/v1` chat base URL, but the user config overlay that runs afterwards re-applied a saved value such as `http://127.0.0.1:11434` verbatim. The OpenAI-compatible client appends `/chat/completions`, so the request went to `/chat/completions` instead of `/v1/chat/completions`, and Ollama returned 404.
+- Local provider base URLs are now normalized to `/v1` both during discovery and after config overlays, for provider settings and model-level `settings.baseURL` overrides.
+- Normalization applies only to local provider IDs (`ollama`, `lmstudio`, `vllm`, `custom`) and only to HTTP(S) URLs; other OpenAI-compatible providers keep their configured URL and any custom path prefix.
+- Existing configurations with a bare host and port are fixed automatically; no config edit is needed. Both bare addresses and `/v1` addresses work, and LM Studio's `/api/v1` discovery endpoints keep working.
+- Regression tests cover configured bare URLs, model overrides, LM Studio, discovery, and config hot reload.
 
 ## v1.0.3 - 2026-12-17
 
