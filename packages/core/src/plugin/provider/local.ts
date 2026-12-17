@@ -242,6 +242,12 @@ function configured(entries: readonly Entry[], providerID: string, origin: strin
   const url = new URL(baseURL)
   if (url.protocol !== "http:" && url.protocol !== "https:") return { baseURL, apiKey, explicit }
   const prefix = url.pathname.replace(/\/+$/, "").replace(suffix, "")
+  // Chat Completions lives under /v1; users and the address dialog enter just the host and port.
+  const provider = new URL(url)
+  provider.pathname = `${prefix}/v1`
+  provider.search = ""
+  provider.hash = ""
+  const chatURL = provider.toString().replace(/\/+$/, "")
   const endpoint = (path: string) => {
     const next = new URL(url)
     next.pathname = `${prefix}${path}`
@@ -249,5 +255,5 @@ function configured(entries: readonly Entry[], providerID: string, origin: strin
     next.hash = ""
     return next.toString()
   }
-  return { baseURL, apiKey, explicit, root: endpoint(""), endpoint }
+  return { baseURL: chatURL, apiKey, explicit, root: endpoint(""), endpoint }
 }
