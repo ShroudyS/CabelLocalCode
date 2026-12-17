@@ -308,6 +308,15 @@ Offne **Local AI** und klicke auf **Refresh**. Ist Ollama installiert, startet C
 
 ---
 
+## Community
+
+Tritt der CabelLocalCode-Community auf Reddit bei — mit Neuigkeiten, Tipps und Diskussionen:
+
+- [r/CabelLocalCode](https://www.reddit.com/r/CabelLocalCode/) — Neuigkeiten, Fragen und Modell-Empfehlungen
+- [u/CLC_Owner](https://www.reddit.com/user/CLC_Owner/) — der Projektbetreuer auf Reddit
+
+---
+
 ## Mitmachen
 
 1. Repository forken

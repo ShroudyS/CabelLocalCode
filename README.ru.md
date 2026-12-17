@@ -308,6 +308,15 @@ cabellocalcode models status --json
 
 ---
 
+## Сообщество
+
+Присоединяйтесь к сообществу CabelLocalCode в Reddit — новости, советы и обсуждения:
+
+- [r/CabelLocalCode](https://www.reddit.com/r/CabelLocalCode/) — новости, вопросы и рекомендации моделей
+- [u/CLC_Owner](https://www.reddit.com/user/CLC_Owner/) — автор проекта в Reddit
+
+---
+
 ## Участие в разработке
 
 1. Сделайте форк репозитория

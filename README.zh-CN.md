@@ -310,6 +310,15 @@ Windows 安装程序可以自动下载并配置。如果失败（例如没有网
 
 ---
 
+## 社区
+
+欢迎加入 CabelLocalCode 的 Reddit 社区，获取最新动态、使用技巧并参与讨论：
+
+- [r/CabelLocalCode](https://www.reddit.com/r/CabelLocalCode/) — 新闻、问题和模型推荐
+- [u/CLC_Owner](https://www.reddit.com/user/CLC_Owner/) — 项目作者在 Reddit 的主页
+
+---
+
 ## 参与贡献
 
 1. Fork 本仓库

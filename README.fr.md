@@ -237,6 +237,15 @@ Ouvrez **Local AI** et cliquez sur **Refresh**. Si Ollama est installe, CLC le d
 
 ---
 
+## Communauté
+
+Rejoignez la communauté CabelLocalCode sur Reddit pour les nouveautés, les conseils et les discussions :
+
+- [r/CabelLocalCode](https://www.reddit.com/r/CabelLocalCode/) — actualités, questions et recommandations de modèles
+- [u/CLC_Owner](https://www.reddit.com/user/CLC_Owner/) — le mainteneur du projet sur Reddit
+
+---
+
 ## Licence
 
 [MIT](LICENSE) — utilisez, modifiez et partagez librement.
