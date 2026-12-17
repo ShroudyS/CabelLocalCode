@@ -89,11 +89,10 @@ const getBase = (appId: string): Configuration => {
     // https://www.electron.build/docs/linux/
     // Release builds take their version from OPENCODE_VERSION instead of rewriting package.json. The
     // package name drives electron-updater's cache directory, so it must not carry the upstream name.
-    extraMetadata: {
-      name: "cabellocalcode",
-      desktopName,
-      ...(process.env.OPENCODE_VERSION ? { version: process.env.OPENCODE_VERSION } : {}),
-    },
+    extraMetadata:
+      process.env.OPENCODE_VERSION === undefined
+        ? { name: "cabellocalcode", desktopName }
+        : { name: "cabellocalcode", desktopName, version: process.env.OPENCODE_VERSION },
     files: [
       "out/**/*",
       "resources/**/*",

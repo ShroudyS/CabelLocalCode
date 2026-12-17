@@ -2,6 +2,17 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.1.0 - 2026-12-17
+
+This release adds a Hugging Face GGUF browser and context window control, and fixes the 404 error when chatting with local models.
+
+### Highlights
+
+- **Hugging Face GGUF tab.** The Local AI panel now has Installed and Hugging Face tabs. Search public GGUF repositories, sort by downloads or recent updates, and open a repository to see every quantization with its exact file size.
+- **VRAM and KV-cache estimates.** Each quantization shows whether the weights plus the chosen context fit in free VRAM, fit tightly in total VRAM, run on CPU RAM, or are too large. CLC reads the GGUF header to estimate the KV cache per token and the model's maximum context length.
+- **Context window presets.** Choose a 4K, 8K, 16K, or 32K context window (8192 tokens by default) before downloading or for any downloaded Ollama model. CLC saves the setting through Ollama's `/api/create` and reloads the model.
+- **Fixed 404 when chatting.** OpenAI-compatible local providers now normalize their chat base URL to `/v1`, so requests reach Ollama instead of failing with 404.
+
 ## v1.0.3 - 2026-12-17
 
 This release adds a quiet update notice and one-click diagnostics, and shows the default Ollama server before the first model is pulled.
