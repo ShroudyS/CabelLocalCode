@@ -236,9 +236,10 @@ describe("OllamaPlugin", () => {
 
             requests.splice(0)
             const apiBaseURL = `${configured.url.origin}/proxy/api`
+            const chatBaseURL = `${configured.url.origin}/proxy/v1`
             yield* config.setEntries([configuration({ baseURL: apiBaseURL, apiKey: "api-secret" })])
             yield* bus.publish(Event.Updated, {})
-            yield* eventually(providers.get(providerID), (provider) => provider?.settings?.baseURL === apiBaseURL)
+            yield* eventually(providers.get(providerID), (provider) => provider?.settings?.baseURL === chatBaseURL)
             expect(requests).toContainEqual({
               authorization: "Bearer api-secret",
               method: "GET",

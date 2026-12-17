@@ -1335,4 +1335,47 @@ describe("ConfigProviderPlugin.Plugin", () => {
       }),
     ),
   )
+
+  it.effect("normalizes configured local base URLs to /v1 without touching other providers", () =>
+    Effect.gen(function* () {
+      const providers = yield* Provider.Service
+      const models = yield* Model.Service
+      yield* addPlugin([
+        new Document({
+          type: "document",
+          info: decode({
+            providers: {
+              ollama: {
+                package: "@opencode/ai/providers/openai-compatible",
+                settings: { baseURL: "http://127.0.0.1:11434" },
+                models: {
+                  chat: { settings: { baseURL: "http://127.0.0.1:11434/proxy/api" } },
+                },
+              },
+              lmstudio: {
+                package: "@opencode/ai/providers/openai-compatible",
+                settings: { baseURL: "http://127.0.0.1:1234/proxy/api/v1" },
+              },
+              proxy: {
+                package: "@opencode/ai/providers/openai-compatible",
+                settings: { baseURL: "https://proxy.test/api" },
+              },
+            },
+          }),
+        }),
+      ])
+      expect(required(yield* providers.get(Provider.ID.make("ollama"))).settings).toEqual({
+        baseURL: "http://127.0.0.1:11434/v1",
+      })
+      const ollamaChat = required(yield* models.get(Provider.ID.make("ollama"), Model.ID.make("chat")))
+      expect(ollamaChat.settings).toEqual({ baseURL: "http://127.0.0.1:11434/proxy/v1" })
+      expect((yield* ModelResolver.fromCatalogModel(ollamaChat)).api.baseURL).toBe("http://127.0.0.1:11434/proxy/v1")
+      expect(required(yield* providers.get(Provider.ID.make("lmstudio"))).settings).toEqual({
+        baseURL: "http://127.0.0.1:1234/proxy/v1",
+      })
+      expect(required(yield* providers.get(Provider.ID.make("proxy"))).settings).toEqual({
+        baseURL: "https://proxy.test/api",
+      })
+    }),
+  )
 })

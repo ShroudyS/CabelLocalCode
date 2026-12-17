@@ -8,6 +8,7 @@ import { Model } from "../../model.js"
 import type { PluginInternal } from "../internal.js"
 import { foldSettings } from "./configured.js"
 import { activeCredential } from "./credential-settings.js"
+import { LOCAL_BASE_URL_SUFFIX, normalizeBaseURL } from "./local-url.js"
 import { ProviderRefresh } from "./refresh.js"
 
 export type LocalModel = {
@@ -39,7 +40,7 @@ export function createLocalProviderPlugin<Discovered>(input: {
   const discovery = new Map<string, { checked: number; apiKey?: string; models?: readonly Discovered[] }>()
   // One lock per endpoint, so an unresponsive host does not delay discovery of another.
   const discoveryLocks = new Map<string, Semaphore.Semaphore>()
-  const suffix = input.stripPathSuffix ?? /\/v1$/
+  const suffix = input.stripPathSuffix ?? LOCAL_BASE_URL_SUFFIX.default
 
   return function make(origin?: string, interval: Duration.Input = "30 seconds") {
     return define({
@@ -243,11 +244,7 @@ function configured(entries: readonly Entry[], providerID: string, origin: strin
   if (url.protocol !== "http:" && url.protocol !== "https:") return { baseURL, apiKey, explicit }
   const prefix = url.pathname.replace(/\/+$/, "").replace(suffix, "")
   // Chat Completions lives under /v1; users and the address dialog enter just the host and port.
-  const provider = new URL(url)
-  provider.pathname = `${prefix}/v1`
-  provider.search = ""
-  provider.hash = ""
-  const chatURL = provider.toString().replace(/\/+$/, "")
+  const chatURL = normalizeBaseURL(baseURL, suffix)
   const endpoint = (path: string) => {
     const next = new URL(url)
     next.pathname = `${prefix}${path}`

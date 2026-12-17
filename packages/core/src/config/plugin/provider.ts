@@ -11,6 +11,7 @@ import { Config } from "../../config.js"
 import { Model } from "../../model.js"
 import { Provider } from "../../provider.js"
 import { Variant } from "../../variant.js"
+import { normalizeLocalBaseURL } from "../../plugin/provider/local-url.js"
 import { ConfigIntegration } from "../integration.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
 
@@ -197,7 +198,15 @@ function overlayProvider(
     if (item.name) provider.name = item.name
     if (item.package !== undefined) provider.package = item.package
     if (item.compatibility !== undefined) provider.compatibility = { ...provider.compatibility, ...item.compatibility }
-    if (item.settings !== undefined) provider.settings = Provider.mergeOverlay(provider.settings, item.settings)
+    if (item.settings !== undefined) {
+      const merged = Provider.mergeOverlay(provider.settings, item.settings)
+      provider.settings =
+        merged &&
+        typeof merged.baseURL === "string" &&
+        provider.package === "@opencode/ai/providers/openai-compatible"
+          ? { ...merged, baseURL: normalizeLocalBaseURL(providerID, merged.baseURL) }
+          : merged
+    }
     if (item.headers !== undefined) provider.headers = Provider.mergeHeaders(provider.headers, item.headers)
     if (item.body !== undefined) provider.body = Provider.mergeOverlay(provider.body, item.body)
   })
@@ -227,7 +236,15 @@ function overlay(
     if (config.releaseDate !== undefined) model.time = { released: Date.parse(config.releaseDate) }
     if (config.compatibility !== undefined) model.compatibility = { ...model.compatibility, ...config.compatibility }
     if (config.package !== undefined) model.package = config.package
-    if (config.settings !== undefined) model.settings = Provider.mergeOverlay(model.settings, config.settings)
+    if (config.settings !== undefined) {
+      const merged = Provider.mergeOverlay(model.settings, config.settings)
+      model.settings =
+        merged &&
+        typeof merged.baseURL === "string" &&
+        (providerPackage ?? model.package) === "@opencode/ai/providers/openai-compatible"
+          ? { ...merged, baseURL: normalizeLocalBaseURL(providerID, merged.baseURL) }
+          : merged
+    }
     if (config.headers !== undefined) model.headers = Provider.mergeHeaders(model.headers, config.headers)
     if (config.body !== undefined) model.body = Provider.mergeOverlay(model.body, config.body)
     if (config.capabilities !== undefined)

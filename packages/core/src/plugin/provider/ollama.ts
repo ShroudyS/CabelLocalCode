@@ -1,4 +1,5 @@
 import { Effect, Schema } from "effect"
+import { LOCAL_BASE_URL_SUFFIX } from "./local-url.js"
 import { createLocalProviderPlugin } from "./local.js"
 
 const Details = Schema.Struct({
@@ -46,7 +47,7 @@ export const make = createLocalProviderPlugin({
   providerID: "ollama",
   name: "Ollama",
   origin: "http://127.0.0.1:11434",
-  stripPathSuffix: /\/(?:v1|api)$/,
+  stripPathSuffix: LOCAL_BASE_URL_SUFFIX.ollama,
   discover: (client) =>
     Effect.gen(function* () {
       const cached = shows.get(client.root)

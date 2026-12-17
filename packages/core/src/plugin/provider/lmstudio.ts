@@ -1,4 +1,5 @@
 import { Effect, Schema } from "effect"
+import { LOCAL_BASE_URL_SUFFIX } from "./local-url.js"
 import { createLocalProviderPlugin } from "./local.js"
 
 const RemoteModel = Schema.Struct({
@@ -27,7 +28,7 @@ export const make = createLocalProviderPlugin({
   providerID: "lmstudio",
   name: "LM Studio",
   origin: "http://127.0.0.1:1234",
-  stripPathSuffix: /\/(?:api\/)?v1$/,
+  stripPathSuffix: LOCAL_BASE_URL_SUFFIX.lmstudio,
   discover: (client) =>
     Effect.gen(function* () {
       const response = yield* client.getJson("/api/v1/models", Response)

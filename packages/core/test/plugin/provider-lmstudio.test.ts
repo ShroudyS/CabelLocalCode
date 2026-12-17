@@ -236,9 +236,10 @@ describe("LMStudioPlugin", () => {
 
             requests.splice(0)
             const apiBaseURL = `${configured.url.origin}/proxy/api/v1`
+            const chatBaseURL = `${configured.url.origin}/proxy/v1`
             yield* config.setEntries([configuration(apiBaseURL, "api-secret")])
             yield* bus.publish(Event.Updated, {})
-            yield* eventually(providers.get(providerID), (provider) => provider?.settings?.baseURL === apiBaseURL)
+            yield* eventually(providers.get(providerID), (provider) => provider?.settings?.baseURL === chatBaseURL)
             expect(requests).toContainEqual({ authorization: "Bearer api-secret", path: "/proxy/api/v1/models" })
           }),
         ({ initial, configured }) => Effect.promise(() => Promise.all([initial.stop(true), configured.stop(true)])),
