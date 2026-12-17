@@ -1,3 +1,4 @@
+import { huggingFaceQuants, searchHuggingFace } from "@opencode/core/huggingface"
 import {
   catalog,
   detectHardware,
@@ -6,6 +7,7 @@ import {
   ollamaRoot,
   pull,
   removeModel,
+  setContext,
   unloadModel,
 } from "@opencode/core/local-model"
 import { Model } from "@opencode/core/model"
@@ -84,18 +86,20 @@ export const LocalModelHandler = HttpApiBuilder.group(Api, "server.experimental.
           if (root === undefined) return { started: false }
 
           const model = request.payload.model
+          const context = request.payload.context
           const running = downloads.get(model)
           if (running !== undefined && !running.done) return { started: true }
 
           downloads.set(model, { model, status: "starting", completed: 0, total: 0, done: false })
           void pull(root, model, (progress) => {
             downloads.set(model, { model, ...progress, done: false })
-          }).then(
-            () => {
+          })
+            .then(async () => {
+              if (context !== undefined) await setContext(root, model, context)
               const total = downloads.get(model)?.total ?? 0
               downloads.set(model, { model, status: "success", completed: total, total, done: true })
-            },
-            (error: unknown) => {
+            })
+            .catch((error: unknown) => {
               const current = downloads.get(model)
               downloads.set(model, {
                 model,
@@ -105,10 +109,44 @@ export const LocalModelHandler = HttpApiBuilder.group(Api, "server.experimental.
                 done: true,
                 error: error instanceof Error ? error.message : String(error),
               })
-            },
-          )
+            })
 
           return { started: true }
+        }),
+      )
+      .handle(
+        "local.context",
+        Effect.fnUntraced(function* (request) {
+          const providers = yield* Provider.Service
+          const root = ollamaRoot(yield* providers.available())
+          if (root === undefined) return { done: false }
+
+          const { model, context } = request.payload
+          const done = yield* Effect.tryPromise(() => setContext(root, model, context)).pipe(
+            Effect.as(true),
+            Effect.orElseSucceed(() => false),
+          )
+          return { done }
+        }),
+      )
+      .handle(
+        "local.huggingface.search",
+        Effect.fnUntraced(function* (request) {
+          const result = yield* Effect.promise(() =>
+            searchHuggingFace(request.query.query ?? "", request.query.sort ?? "downloads", request.query.limit ?? 12),
+          )
+          return result
+        }),
+      )
+      .handle(
+        "local.huggingface.quants",
+        Effect.fnUntraced(function* (request) {
+          const models = yield* Model.Service
+          const availableModels = yield* models.available()
+          const result = yield* Effect.promise(() =>
+            huggingFaceQuants(request.query.repo, detectHardware(), new Set(availableModels.map((model) => model.id))),
+          )
+          return result
         }),
       )
       .handle(

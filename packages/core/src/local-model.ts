@@ -505,6 +505,12 @@ const OllamaPs = Schema.Struct({
   ),
 })
 
+const OllamaShow = Schema.Struct({
+  parameters: Schema.String.pipe(Schema.optional),
+  model_info: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optional),
+  serving_context_length: Schema.Finite.pipe(Schema.optional),
+})
+
 const LmStudioModels = Schema.Struct({
   data: Schema.Array(
     Schema.Struct({
@@ -609,7 +615,7 @@ function classify(
 }
 
 /** Bytes to keep free for the runtime: the weights plus context and overhead. */
-function estimate(size: number) {
+export function estimate(size: number) {
   return Math.round(size * 1.1 + 512 * 1024 * 1024)
 }
 
@@ -618,7 +624,7 @@ function compare(a: LocalModelInfo, b: LocalModelInfo) {
   return rank(a) - rank(b) || a.id.localeCompare(b.id)
 }
 
-function fit(need: number | undefined, hardware: Hardware): Fit {
+export function fit(need: number | undefined, hardware: Hardware): Fit {
   if (need === undefined) return "unknown"
   if (hardware.gpus.some((gpu) => need <= gpu.total)) return "gpu"
   if (need <= hardware.ramTotal) return "cpu"
@@ -709,16 +715,18 @@ function isLoopback(value: string) {
 async function probeOllama(root: string): Promise<Probed> {
   const entries = new Map<string, Entry>()
   const tags = await getJson(`${root}/api/tags`, OllamaTags)
-  for (const model of tags?.models ?? []) {
+  const summaries = tags?.models ?? []
+  const contexts = await Promise.all(summaries.map((model) => ollamaContext(root, model.model)))
+  summaries.forEach((model, index) => {
     entries.set(model.model, {
       downloaded: true,
       loaded: false,
       size: model.size,
       parameters: model.details.parameter_size,
       quantization: model.details.quantization_level,
-      context: model.details.context_length,
+      context: contexts[index] ?? model.details.context_length,
     })
-  }
+  })
   const running = await getJson(`${root}/api/ps`, OllamaPs)
   for (const model of running?.models ?? []) {
     const current = entries.get(model.model)
@@ -734,6 +742,29 @@ async function probeOllama(root: string): Promise<Probed> {
     })
   }
   return { entries, online: tags !== undefined || running !== undefined }
+}
+
+async function ollamaContext(root: string, model: string): Promise<number | undefined> {
+  const response = await fetch(`${root}/api/show`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model }),
+    signal: AbortSignal.timeout(timeout),
+  }).catch(() => undefined)
+  if (response === undefined || !response.ok) return undefined
+  const body = await response.json().catch(() => undefined)
+  const show = Option.getOrUndefined(Schema.decodeUnknownOption(OllamaShow)(body))
+  if (show === undefined) return undefined
+  const configured = show.parameters
+    ?.split(/\r?\n/)
+    .map((line) => /^\s*num_ctx\s+(\d+)\s*$/.exec(line)?.[1])
+    .find((value) => value !== undefined)
+  if (configured !== undefined) return Number(configured)
+  if (show.serving_context_length !== undefined && show.serving_context_length > 0)
+    return show.serving_context_length
+  return Object.entries(show.model_info ?? {}).flatMap(([key, value]) =>
+    key.endsWith(".context_length") && typeof value === "number" && value > 0 ? [value] : [],
+  )[0]
 }
 
 async function probeLmStudio(root: string): Promise<Probed> {
@@ -837,6 +868,30 @@ export async function unloadModel(root: string, model: string) {
   })
   await response.text()
   if (!response.ok) throw new Error(`Ollama answered ${response.status}`)
+}
+
+const CreateEvent = Schema.fromJsonString(
+  Schema.Struct({
+    status: Schema.String.pipe(Schema.optional),
+    error: Schema.String.pipe(Schema.optional),
+  }),
+)
+
+/** Persists num_ctx on the model and unloads it so the next request uses the new context window. */
+export async function setContext(root: string, model: string, context: number) {
+  const response = await fetch(`${root}/api/create`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model, from: model, parameters: { num_ctx: context }, stream: false }),
+  })
+  const text = await response.text()
+  if (!response.ok) throw new Error(`Ollama answered ${response.status}`)
+  for (const line of text.split(/\r?\n/)) {
+    if (line.trim().length === 0) continue
+    const event = Option.getOrUndefined(Schema.decodeUnknownOption(CreateEvent)(line))
+    if (event?.error !== undefined) throw new Error(event.error)
+  }
+  await unloadModel(root, model).catch(() => undefined)
 }
 
 const startTimeout = 20_000

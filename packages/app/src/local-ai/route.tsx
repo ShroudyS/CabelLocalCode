@@ -6,6 +6,8 @@ import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitleGroup } from
 import { Icon } from "@opencode/ui/icon"
 import { IconButton } from "@opencode/ui/icon-button"
 import { Loader } from "@opencode/ui/loader"
+import { SegmentedControl, SegmentedControlItem } from "@opencode/ui/segmented-control"
+import { Select } from "@opencode/ui/select"
 import { TextInput } from "@opencode/ui/text-input"
 import { Tooltip } from "@opencode/ui/tooltip"
 import { useLanguage } from "@/runtime/i18n/language"
@@ -16,11 +18,17 @@ import { useServers } from "@/runtime/server/registry"
 import { showToast } from "@/shell/notifications/toast"
 import { CollapsedSidebarToggleSpace } from "@/shell/sidebar-toggle"
 import {
+  CONTEXT_PRESETS,
+  contextNeed,
   createLocalAIController,
+  fitForNeed,
   formatBytes,
+  formatCount,
   type CatalogEntry,
   type Download,
   type Group,
+  type HuggingFaceModel,
+  type HuggingFaceQuant,
   type Model,
   type Runtime,
 } from "./model"
@@ -169,65 +177,82 @@ const Content: Component<{
       <div class="mx-auto flex w-full max-w-[720px] flex-col gap-4 pt-1">
         <Hardware controller={props.controller} />
         <Runtimes controller={props.controller} onEdit={props.onEditRuntime} />
-        <Show
-          when={props.controller.models().length > 0 || props.controller.catalogEntries().length > 0}
-          fallback={
-            <div class="flex flex-col items-center gap-3 rounded-lg bg-v2-background-bg-layer-01 px-6 py-12 text-center">
-              <span class="text-v2-icon-icon-muted">
-                <Icon name="outline-brain" />
-              </span>
-              <div class="flex flex-col gap-1 text-[13px] leading-5 tracking-[-0.04px]">
-                <h2 class="font-[530] text-v2-text-text-base">{language.t("localAI.empty.title")}</h2>
-                <p class="font-[440] text-v2-text-text-muted">{language.t("localAI.empty.description")}</p>
-              </div>
-              <Button variant="neutral" size="small" onClick={props.onConnect}>
-                <Icon name="plus" size="small" />
-                {language.t("localAI.empty.cta")}
-              </Button>
-            </div>
-          }
+        <SegmentedControl
+          value={props.controller.tab()}
+          onChange={(value) => {
+            if (value === "installed" || value === "huggingface") props.controller.setTab(value)
+          }}
+          aria-label={language.t("localAI.tabs.label")}
         >
-          <div class="flex flex-col gap-1">
-            <TextInput
-              type="search"
-              class="w-full"
-              value={props.controller.query()}
-              onInput={(event) => props.controller.setQuery(event.currentTarget.value)}
-              placeholder={language.t("localAI.search")}
-              aria-label={language.t("localAI.search")}
-              leadingIcon={<Icon name="magnifying-glass" />}
-              showClearButton
-              clearIcon="close"
-              onClearClick={() => props.controller.setQuery("")}
-              spellcheck={false}
-              autocomplete="off"
-            />
-          </div>
-          <Show when={props.controller.groups().length > 0}>
-            <For each={props.controller.groups()}>
-              {(group) => (
-                <ModelGroup
-                  group={group}
-                  pending={props.controller.remove.isPending || props.controller.unload.isPending}
-                  onUnload={(model) => props.controller.unload.mutate(model.id)}
-                  onDelete={props.onDelete}
-                />
-              )}
-            </For>
-          </Show>
-          <Catalog controller={props.controller} />
+          <SegmentedControlItem value="installed">{language.t("localAI.tab.installed")}</SegmentedControlItem>
+          <SegmentedControlItem value="huggingface">{language.t("localAI.tab.huggingface")}</SegmentedControlItem>
+        </SegmentedControl>
+        <Show when={props.controller.tab() === "installed"} fallback={<HuggingFace controller={props.controller} />}>
           <Show
-            when={
-              props.controller.query().trim().length > 0 &&
-              props.controller.groups().length === 0 &&
-              props.controller.filteredCatalog().length === 0
+            when={props.controller.models().length > 0 || props.controller.catalogEntries().length > 0}
+            fallback={
+              <div class="flex flex-col items-center gap-3 rounded-lg bg-v2-background-bg-layer-01 px-6 py-12 text-center">
+                <span class="text-v2-icon-icon-muted">
+                  <Icon name="outline-brain" />
+                </span>
+                <div class="flex flex-col gap-1 text-[13px] leading-5 tracking-[-0.04px]">
+                  <h2 class="font-[530] text-v2-text-text-base">{language.t("localAI.empty.title")}</h2>
+                  <p class="font-[440] text-v2-text-text-muted">{language.t("localAI.empty.description")}</p>
+                </div>
+                <Button variant="neutral" size="small" onClick={props.onConnect}>
+                  <Icon name="plus" size="small" />
+                  {language.t("localAI.empty.cta")}
+                </Button>
+              </div>
             }
           >
-            <div class="py-10 text-center text-[13px] leading-5 text-v2-text-text-faint">
-              {language.t("localAI.empty.filtered")}
+            <div class="flex flex-col gap-1">
+              <TextInput
+                type="search"
+                class="w-full"
+                value={props.controller.query()}
+                onInput={(event) => props.controller.setQuery(event.currentTarget.value)}
+                placeholder={language.t("localAI.search")}
+                aria-label={language.t("localAI.search")}
+                leadingIcon={<Icon name="magnifying-glass" />}
+                showClearButton
+                clearIcon="close"
+                onClearClick={() => props.controller.setQuery("")}
+                spellcheck={false}
+                autocomplete="off"
+              />
             </div>
+            <Show when={props.controller.groups().length > 0}>
+              <For each={props.controller.groups()}>
+                {(group) => (
+                  <ModelGroup
+                    group={group}
+                    pending={
+                      props.controller.remove.isPending ||
+                      props.controller.unload.isPending ||
+                      props.controller.applyContext.isPending
+                    }
+                    onUnload={(model) => props.controller.unload.mutate(model.id)}
+                    onDelete={props.onDelete}
+                    onContext={(model, context) => props.controller.applyContext.mutate({ model: model.id, context })}
+                  />
+                )}
+              </For>
+            </Show>
+            <Catalog controller={props.controller} />
+            <Show
+              when={
+                props.controller.query().trim().length > 0 &&
+                props.controller.groups().length === 0 &&
+                props.controller.filteredCatalog().length === 0
+              }
+            >
+              <div class="py-10 text-center text-[13px] leading-5 text-v2-text-text-faint">
+                {language.t("localAI.empty.filtered")}
+              </div>
+            </Show>
+            <p class="px-1 text-[12px] leading-4 text-v2-text-text-faint">{language.t("localAI.hint")}</p>
           </Show>
-          <p class="px-1 text-[12px] leading-4 text-v2-text-text-faint">{language.t("localAI.hint")}</p>
         </Show>
       </div>
     </Show>
@@ -366,6 +391,7 @@ const ModelGroup: Component<{
   pending: boolean
   onUnload: (model: Model) => void
   onDelete: (model: Model) => void
+  onContext: (model: Model, context: number) => void
 }> = (props) => {
   const language = useLanguage()
 
@@ -382,6 +408,7 @@ const ModelGroup: Component<{
             pending={props.pending}
             onUnload={() => props.onUnload(model)}
             onDelete={() => props.onDelete(model)}
+            onContext={(context) => props.onContext(model, context)}
           />
         )}
       </For>
@@ -417,7 +444,7 @@ const Catalog: Component<{ controller: ReturnType<typeof createLocalAIController
                     entry={entry}
                     download={props.controller.downloads().get(entry.id)}
                     pending={props.controller.download.isPending}
-                    onDownload={() => props.controller.download.mutate(entry.id)}
+                    onDownload={() => props.controller.download.mutate({ model: entry.id })}
                   />
                 )}
               </For>
@@ -514,6 +541,7 @@ const ModelRow: Component<{
   pending: boolean
   onUnload: () => void
   onDelete: () => void
+  onContext: (context: number) => void
 }> = (props) => {
   const language = useLanguage()
 
@@ -525,6 +553,14 @@ const ModelRow: Component<{
   // Only the Ollama runtime is managed here, so another local runtime's models stay read-only.
   const managed = () => props.model.providerID === "ollama"
   const downloaded = () => props.model.state === "ready" || props.model.state === "loaded"
+
+  const contextOptions = () => {
+    const current = props.model.context
+
+    if (current === undefined || current <= 0) return [...CONTEXT_PRESETS]
+
+    return [...new Set([...CONTEXT_PRESETS, current])].toSorted((a, b) => a - b)
+  }
 
   return (
     <div class="flex flex-col gap-1 rounded-lg px-3 py-2.5 hover:bg-v2-background-bg-layer-01">
@@ -571,27 +607,352 @@ const ModelRow: Component<{
         <div class="flex-1" />
         <FitBadge fit={props.model.fit} />
       </div>
+      <Show when={managed() && downloaded()}>
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-faint">
+            {language.t("localAI.context.title")}
+          </span>
+          <Select
+            appearance="small"
+            options={contextOptions()}
+            current={props.model.context}
+            value={(context) => String(context)}
+            label={(context) => formatContext(context)}
+            placeholder={language.t("localAI.context.placeholder")}
+            onSelect={(context) => {
+              if (context !== null && context !== props.model.context) props.onContext(context)
+            }}
+            disabled={props.pending}
+            aria-label={language.t("localAI.context.label", { name: props.model.name })}
+          />
+        </div>
+      </Show>
     </div>
   )
 }
 
-const FitBadge: Component<{ fit: Model["fit"] }> = (props) => {
+const FitBadge: Component<{ fit: Model["fit"] | "tight" }> = (props) => {
   const language = useLanguage()
 
-  const label = () =>
-    props.fit === "too-large" ? language.t("localAI.fit.tooLarge") : language.t(`localAI.fit.${props.fit}`)
+  const label = () => {
+    if (props.fit === "too-large") return language.t("localAI.fit.tooLarge")
+
+    if (props.fit === "tight") return language.t("localAI.fit.tight")
+
+    return language.t(`localAI.fit.${props.fit}`)
+  }
 
   return (
     <span
       class="shrink-0 rounded-[4px] px-1.5 py-0.5 text-[10px] leading-3 font-[530] tracking-[-0.04px] shadow-[inset_0_0_0_0.5px_var(--v2-border-border-muted)]"
       classList={{
         "text-[color:var(--v2-state-fg-success)]": props.fit === "gpu",
+        "text-[color:var(--v2-state-fg-warning)]": props.fit === "tight",
         "text-[color:var(--v2-state-fg-danger)]": props.fit === "too-large",
         "text-v2-text-text-muted": props.fit === "cpu" || props.fit === "unknown",
       }}
     >
       {label()}
     </span>
+  )
+}
+
+function formatContext(context: number) {
+  const thousands = context / 1024
+
+  return `${Number.isInteger(thousands) ? thousands : thousands.toFixed(1)}K`
+}
+
+const HuggingFace: Component<{ controller: ReturnType<typeof createLocalAIController> }> = (props) => {
+  const language = useLanguage()
+
+  return (
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <TextInput
+          type="search"
+          class="w-full"
+          value={props.controller.hfQuery()}
+          onInput={(event) => props.controller.setHfQuery(event.currentTarget.value)}
+          placeholder={language.t("localAI.hf.search")}
+          aria-label={language.t("localAI.hf.search")}
+          leadingIcon={<Icon name="magnifying-glass" />}
+          showClearButton
+          clearIcon="close"
+          onClearClick={() => props.controller.setHfQuery("")}
+          spellcheck={false}
+          autocomplete="off"
+        />
+        <div class="flex min-w-0 items-center gap-2">
+          <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-muted">
+            {language.t("localAI.hf.sort.label")}
+          </span>
+          <SegmentedControl
+            value={props.controller.hfSort()}
+            onChange={(value) => {
+              if (value === "downloads" || value === "recent") props.controller.setHfSort(value)
+            }}
+            aria-label={language.t("localAI.hf.sort.label")}
+          >
+            <SegmentedControlItem value="downloads">{language.t("localAI.hf.sort.downloads")}</SegmentedControlItem>
+            <SegmentedControlItem value="recent">{language.t("localAI.hf.sort.recent")}</SegmentedControlItem>
+          </SegmentedControl>
+        </div>
+      </div>
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-muted">
+          {language.t("localAI.hf.context")}
+        </span>
+        <SegmentedControl
+          value={String(props.controller.context())}
+          onChange={(value) => {
+            const preset = CONTEXT_PRESETS.find((preset) => String(preset) === value)
+
+            if (preset !== undefined) props.controller.setContextPreset(preset)
+          }}
+          aria-label={language.t("localAI.hf.context")}
+        >
+          <For each={CONTEXT_PRESETS}>{(preset) => <SegmentedControlItem value={String(preset)}>{formatContext(preset)}</SegmentedControlItem>}</For>
+        </SegmentedControl>
+      </div>
+      <Show when={props.controller.repo().length === 0} fallback={<HuggingFaceQuants controller={props.controller} />}>
+        <HuggingFaceResults controller={props.controller} />
+      </Show>
+    </div>
+  )
+}
+
+const HuggingFaceResults: Component<{ controller: ReturnType<typeof createLocalAIController> }> = (props) => {
+  const language = useLanguage()
+
+  return (
+    <Show
+      when={props.controller.hfModels().length > 0}
+      fallback={
+        <Show
+          when={props.controller.huggingFaceSearch.isPending}
+          fallback={
+            <div class="py-10 text-center text-[13px] leading-5 text-v2-text-text-faint">
+              {props.controller.huggingFaceSearch.isError
+                ? language.t("localAI.action.failed")
+                : (props.controller.huggingFaceSearch.data?.error ?? language.t("localAI.hf.empty"))}
+            </div>
+          }
+        >
+          <div class="flex items-center justify-center gap-2 py-10 text-[13px] text-v2-text-text-muted">
+            <Loader />
+            {language.t("localAI.hf.loading")}
+          </div>
+        </Show>
+      }
+    >
+      <Show when={props.controller.huggingFaceSearch.data?.error}>
+        {(error) => (
+          <p class="px-1 text-[12px] leading-4 text-[color:var(--v2-state-fg-danger)]" dir="auto">
+            {error()}
+          </p>
+        )}
+      </Show>
+      <section class="flex flex-col gap-1">
+        <For each={props.controller.hfModels()}>
+          {(model) => <HuggingFaceModelRow model={model} onSelect={() => props.controller.selectRepo(model.id)} />}
+        </For>
+      </section>
+    </Show>
+  )
+}
+
+const HuggingFaceModelRow: Component<{ model: HuggingFaceModel; onSelect: () => void }> = (props) => {
+  const language = useLanguage()
+
+  return (
+    <button
+      type="button"
+      class="flex w-full flex-col gap-1 rounded-lg px-3 py-2.5 text-start hover:bg-v2-background-bg-layer-01 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-v2-border-border-focus"
+      onClick={props.onSelect}
+    >
+      <span class="truncate text-[13px] leading-5 font-[530] tracking-[-0.04px] text-v2-text-text-base" dir="ltr">
+        {props.model.id}
+      </span>
+      <span class="flex min-w-0 items-center gap-1.5 text-[12px] leading-4 text-v2-text-text-faint">
+        <span class="shrink-0 tabular-nums">
+          {language.plural("localAI.hf.downloads", props.model.downloads, {
+            downloads: formatCount(props.model.downloads),
+          })}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span class="shrink-0 tabular-nums">
+          {language.plural("localAI.hf.likes", props.model.likes, { likes: formatCount(props.model.likes) })}
+        </span>
+        <Show when={props.model.updated.length > 0}>
+          <span aria-hidden="true">·</span>
+          <span class="truncate tabular-nums" dir="ltr">
+            {props.model.updated.slice(0, 10)}
+          </span>
+        </Show>
+      </span>
+    </button>
+  )
+}
+
+const HuggingFaceQuants: Component<{ controller: ReturnType<typeof createLocalAIController> }> = (props) => {
+  const language = useLanguage()
+  const quants = () => props.controller.huggingFaceQuants.data
+
+  return (
+    <section class="flex flex-col gap-1">
+      <div class="flex min-w-0 items-center gap-2 px-1.5">
+        <Button variant="ghost" size="small" onClick={() => props.controller.clearRepo()}>
+          {language.t("localAI.hf.back")}
+        </Button>
+        <span class="min-w-0 flex-1 truncate text-[12px] leading-4 font-medium text-v2-text-text-muted" dir="ltr">
+          {quants()?.repo ?? props.controller.repo()}
+        </span>
+      </div>
+      <Show
+        when={quants()}
+        keyed
+        fallback={
+          <Show
+            when={props.controller.huggingFaceQuants.isError}
+            fallback={
+              <div class="flex items-center justify-center gap-2 py-10 text-[13px] text-v2-text-text-muted">
+                <Loader />
+                {language.t("localAI.hf.quants.loading")}
+              </div>
+            }
+          >
+            <div class="py-10 text-center text-[13px] leading-5 text-v2-text-text-faint">
+              {language.t("localAI.action.failed")}
+            </div>
+          </Show>
+        }
+      >
+        {(data) => (
+          <>
+            <Show when={data.error}>
+              {(error) => (
+                <p class="px-1.5 text-[12px] leading-4 text-[color:var(--v2-state-fg-danger)]" dir="auto">
+                  {error()}
+                </p>
+              )}
+            </Show>
+            <For each={props.controller.hfQuants()}>
+              {(quant) => <HuggingFaceQuantRow controller={props.controller} quant={quant} />}
+            </For>
+          </>
+        )}
+      </Show>
+    </section>
+  )
+}
+
+const HuggingFaceQuantRow: Component<{
+  controller: ReturnType<typeof createLocalAIController>
+  quant: HuggingFaceQuant
+}> = (props) => {
+  const language = useLanguage()
+
+  const context = () => props.controller.context()
+  const need = () => contextNeed(props.quant, context())
+  const fit = () => fitForNeed(need(), props.controller.hardware())
+  const download = () => props.controller.downloads().get(props.quant.tag)
+
+  const busy = () => {
+    const current = download()
+
+    return current !== undefined && !current.done
+  }
+
+  const installed = () => props.quant.installed || (download()?.done === true && download()?.error === undefined)
+
+  const percent = () => {
+    const current = download()
+
+    if (current === undefined || current.total <= 0) return undefined
+
+    return Math.min(100, Math.round((current.completed / current.total) * 100))
+  }
+
+  return (
+    <div class="flex flex-col gap-1.5 rounded-lg px-3 py-2.5 hover:bg-v2-background-bg-layer-01">
+      <div class="flex min-w-0 items-center gap-2">
+        <span class="truncate text-[13px] leading-5 font-[530] tracking-[-0.04px] text-v2-text-text-base">
+          {props.quant.quantization}
+        </span>
+        <div class="flex-1" />
+        <FitBadge fit={fit()} />
+        <Show
+          when={installed()}
+          fallback={
+            <Button
+              variant="neutral"
+              size="small"
+              disabled={busy() || props.controller.download.isPending}
+              onClick={() =>
+                props.controller.download.mutate({ model: props.quant.tag, context: context() })
+              }
+            >
+              {language.t("localAI.catalog.download")}
+            </Button>
+          }
+        >
+          <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-muted">
+            {language.t("localAI.catalog.installed")}
+          </span>
+        </Show>
+      </div>
+      <div class="flex min-w-0 flex-wrap items-center gap-1.5 text-[12px] leading-4 text-v2-text-text-faint">
+        <span class="shrink-0 tabular-nums">
+          {language.t("localAI.hf.need", {
+            size: formatBytes(need()),
+          })}
+        </span>
+        <Show when={props.quant.size !== undefined}>
+          <span aria-hidden="true">·</span>
+          <span class="shrink-0 tabular-nums">{formatBytes(props.quant.size!)}</span>
+        </Show>
+        <Show when={props.quant.kvBytesPerToken !== undefined}>
+          <span aria-hidden="true">·</span>
+          <span class="shrink-0 tabular-nums">
+            {language.t("localAI.hf.kv", {
+              size: formatBytes((props.quant.kvBytesPerToken ?? 0) * context()),
+              context: formatContext(context()),
+            })}
+          </span>
+        </Show>
+        <Show when={props.quant.contextLength !== undefined}>
+          <span aria-hidden="true">·</span>
+          <span class="shrink-0 tabular-nums">
+            {language.t("localAI.hf.maxContext", { context: formatContext(props.quant.contextLength!) })}
+          </span>
+        </Show>
+        <Show when={busy()}>
+          <div class="flex-1" />
+          <span class="shrink-0 tabular-nums text-v2-text-text-muted">
+            {percent() === undefined
+              ? language.t("localAI.catalog.starting")
+              : language.t("localAI.catalog.progress", { percent: percent()! })}
+          </span>
+        </Show>
+      </div>
+      <Show when={busy()}>
+        <div class="h-1 w-full overflow-hidden rounded-full bg-v2-background-bg-layer-02">
+          <div
+            class="h-full rounded-full bg-v2-text-text-muted transition-[width] duration-300"
+            style={{ width: `${percent() ?? 0}%` }}
+            aria-hidden="true"
+          />
+        </div>
+      </Show>
+      <Show when={download()?.error}>
+        {(error) => (
+          <p class="text-[12px] leading-4 text-[color:var(--v2-state-fg-danger)]" dir="auto">
+            {error()}
+          </p>
+        )}
+      </Show>
+    </div>
   )
 }
 

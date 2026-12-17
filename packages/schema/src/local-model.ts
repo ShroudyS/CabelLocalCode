@@ -112,6 +112,8 @@ export const Catalog = Schema.Struct({
 export interface PullInput extends Schema.Schema.Type<typeof PullInput> {}
 export const PullInput = Schema.Struct({
   model: Schema.String,
+  /** Context window to apply through Ollama after the download finishes. */
+  context: Schema.Int.pipe(optional),
 }).annotate({ identifier: "LocalModel.PullInput" })
 
 export interface PullResult extends Schema.Schema.Type<typeof PullResult> {}
@@ -129,3 +131,58 @@ export interface ActionResult extends Schema.Schema.Type<typeof ActionResult> {}
 export const ActionResult = Schema.Struct({
   done: Schema.Boolean,
 }).annotate({ identifier: "LocalModel.ActionResult" })
+
+/** Sort order for Hugging Face GGUF model search. */
+export const HuggingFaceSort = Schema.Literals(["downloads", "recent"]).annotate({
+  identifier: "LocalModel.HuggingFaceSort",
+})
+export type HuggingFaceSort = typeof HuggingFaceSort.Type
+
+/** A public GGUF repository found on Hugging Face. */
+export interface HuggingFaceModel extends Schema.Schema.Type<typeof HuggingFaceModel> {}
+export const HuggingFaceModel = Schema.Struct({
+  id: Schema.String,
+  downloads: Schema.Finite,
+  likes: Schema.Finite,
+  updated: Schema.String,
+}).annotate({ identifier: "LocalModel.HuggingFaceModel" })
+
+export interface HuggingFaceSearch extends Schema.Schema.Type<typeof HuggingFaceSearch> {}
+export const HuggingFaceSearch = Schema.Struct({
+  models: Schema.Array(HuggingFaceModel),
+  /** Present when Hugging Face could not be reached. */
+  error: Schema.String.pipe(optional),
+}).annotate({ identifier: "LocalModel.HuggingFaceSearch" })
+
+/** One quantization available in a Hugging Face repository. */
+export interface HuggingFaceQuant extends Schema.Schema.Type<typeof HuggingFaceQuant> {}
+export const HuggingFaceQuant = Schema.Struct({
+  /** Ollama tag, hf.co/{repo}:{quantization}. */
+  tag: Schema.String,
+  quantization: Schema.String,
+  /** Exact download size across all shards, in bytes. */
+  size: Schema.Finite,
+  /** Estimated memory needed for the weights, in bytes. */
+  need: Schema.Finite,
+  fit: Fit,
+  /** Maximum context length reported by the GGUF metadata. */
+  contextLength: Schema.Finite.pipe(optional),
+  /** KV cache bytes per token (f16) estimated from the GGUF metadata. */
+  kvBytesPerToken: Schema.Finite.pipe(optional),
+  installed: Schema.Boolean,
+}).annotate({ identifier: "LocalModel.HuggingFaceQuant" })
+
+export interface HuggingFaceQuants extends Schema.Schema.Type<typeof HuggingFaceQuants> {}
+export const HuggingFaceQuants = Schema.Struct({
+  repo: Schema.String,
+  name: Schema.String,
+  quants: Schema.Array(HuggingFaceQuant),
+  /** Present when Hugging Face could not be reached or the repository has no GGUF files. */
+  error: Schema.String.pipe(optional),
+}).annotate({ identifier: "LocalModel.HuggingFaceQuants" })
+
+export interface ContextInput extends Schema.Schema.Type<typeof ContextInput> {}
+export const ContextInput = Schema.Struct({
+  model: Schema.String,
+  context: Schema.Int,
+}).annotate({ identifier: "LocalModel.ContextInput" })

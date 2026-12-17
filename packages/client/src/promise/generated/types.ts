@@ -260,6 +260,8 @@ export type LocalModelPullResult = { started: boolean }
 
 export type LocalModelActionResult = { done: boolean }
 
+export type LocalModelHuggingFaceModel = { id: string; downloads: number; likes: number; updated: string }
+
 export type GenerateTextResponse = { data: { text: string } }
 
 export type GenerateUsage = { input?: number; output?: number }
@@ -945,7 +947,20 @@ export type LocalModelCatalogEntry = {
   fit: LocalModelFit
 }
 
+export type LocalModelHuggingFaceQuant = {
+  tag: string
+  quantization: string
+  size: number
+  need: number
+  fit: LocalModelFit
+  contextLength?: number
+  kvBytesPerToken?: number
+  installed: boolean
+}
+
 export type LocalModelRuntime = { providerID: ProviderID; kind: LocalModelRuntimeKind; url: string; online: boolean }
+
+export type LocalModelHuggingFaceSearch = { models: Array<LocalModelHuggingFaceModel>; error?: string }
 
 export type GenerateVideoRunning = { id: GenerateVideoID; status: "running" }
 
@@ -2613,6 +2628,13 @@ export type LocalModelCatalog = {
   supported: boolean
   entries: Array<LocalModelCatalogEntry>
   downloads: Array<LocalModelDownload>
+}
+
+export type LocalModelHuggingFaceQuants = {
+  repo: string
+  name: string
+  quants: Array<LocalModelHuggingFaceQuant>
+  error?: string
 }
 
 export type LocalModelReport = {
@@ -4611,6 +4633,7 @@ export type ExperimentalLocalCatalogOutput = LocalModelCatalog
 export type ExperimentalLocalPullInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
   readonly model: string
+  readonly context?: number | undefined
 }
 
 export type ExperimentalLocalPullOutput = LocalModelPullResult
@@ -4628,6 +4651,30 @@ export type ExperimentalLocalUnloadInput = {
 }
 
 export type ExperimentalLocalUnloadOutput = LocalModelActionResult
+
+export type ExperimentalLocalHuggingfaceSearchInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly query?: string | undefined
+  readonly sort?: ("downloads" | "recent") | undefined
+  readonly limit?: number | undefined
+}
+
+export type ExperimentalLocalHuggingfaceSearchOutput = LocalModelHuggingFaceSearch
+
+export type ExperimentalLocalHuggingfaceQuantsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly repo: string
+}
+
+export type ExperimentalLocalHuggingfaceQuantsOutput = LocalModelHuggingFaceQuants
+
+export type ExperimentalLocalContextInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly model: string
+  readonly context: number
+}
+
+export type ExperimentalLocalContextOutput = LocalModelActionResult
 
 export type ExperimentalGenerateTextInput = {
   readonly prompt: string

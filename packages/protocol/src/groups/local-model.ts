@@ -1,6 +1,26 @@
 import { LocalModel } from "@opencode/schema/local-model"
+import { PositiveInt } from "@opencode/schema/schema"
+import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
 import { LocationQuery, locationQueryOpenApi } from "./location.js"
+
+const HuggingFaceSearchQuery = Schema.Struct({
+  ...LocationQuery.fields,
+  query: Schema.optional(Schema.String).annotateKey({
+    description: "Text to search for in Hugging Face GGUF repository names.",
+  }),
+  sort: Schema.optional(LocalModel.HuggingFaceSort).annotateKey({
+    description: "Order results by downloads (default) or most recently updated.",
+  }),
+  limit: Schema.NumberFromString.pipe(Schema.decodeTo(PositiveInt), Schema.optional),
+})
+
+const HuggingFaceQuantsQuery = Schema.Struct({
+  ...LocationQuery.fields,
+  repo: Schema.String.annotateKey({
+    description: "Hugging Face repository id, for example unsloth/Qwen3-8B-GGUF.",
+  }),
+})
 
 /**
  * CabelLocalCode runs local models only, so this group describes the machine's limits and what each local runtime
@@ -86,6 +106,55 @@ export const LocalModelGroup = HttpApiGroup.make("server.experimental.local")
           summary: "Unload a local model",
           description:
             "Unload a model from memory while keeping it on disk. Experimental: may change without compatibility guarantees.",
+          transform: (operation) => ({ ...operation, tags: ["experimental"] }),
+        }),
+      ),
+  )
+  .add(
+    HttpApiEndpoint.get("local.huggingface.search", "/api/experimental/local/huggingface/search", {
+      query: HuggingFaceSearchQuery,
+      success: LocalModel.HuggingFaceSearch,
+    })
+      .annotateMerge(locationQueryOpenApi)
+      .annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.local.huggingface.search",
+          summary: "Search Hugging Face GGUF models",
+          description:
+            "Search public GGUF repositories on Hugging Face, sorted by downloads or update time. Experimental: may change without compatibility guarantees.",
+          transform: (operation) => ({ ...operation, tags: ["experimental"] }),
+        }),
+      ),
+  )
+  .add(
+    HttpApiEndpoint.get("local.huggingface.quants", "/api/experimental/local/huggingface/quants", {
+      query: HuggingFaceQuantsQuery,
+      success: LocalModel.HuggingFaceQuants,
+    })
+      .annotateMerge(locationQueryOpenApi)
+      .annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.local.huggingface.quants",
+          summary: "List Hugging Face GGUF quantizations",
+          description:
+            "List the GGUF quantization files of a Hugging Face repository with their exact sizes, load estimates and GGUF context metadata. Experimental: may change without compatibility guarantees.",
+          transform: (operation) => ({ ...operation, tags: ["experimental"] }),
+        }),
+      ),
+  )
+  .add(
+    HttpApiEndpoint.post("local.context", "/api/experimental/local/context", {
+      query: LocationQuery,
+      payload: LocalModel.ContextInput,
+      success: LocalModel.ActionResult,
+    })
+      .annotateMerge(locationQueryOpenApi)
+      .annotateMerge(
+        OpenApi.annotations({
+          identifier: "experimental.local.context",
+          summary: "Set model context length",
+          description:
+            "Set the Ollama num_ctx parameter for an installed model and unload it so the next request uses the new context window. Experimental: may change without compatibility guarantees.",
           transform: (operation) => ({ ...operation, tags: ["experimental"] }),
         }),
       ),

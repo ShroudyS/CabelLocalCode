@@ -1566,6 +1566,12 @@ export type ExperimentalLocalReportOutput = {
     readonly fit: "gpu" | "cpu" | "too-large" | "unknown"
     readonly isNew: boolean
   }>
+  readonly runtimes: ReadonlyArray<{
+    readonly providerID: Provider.ID
+    readonly kind: "ollama" | "lmstudio" | "openai"
+    readonly url: string
+    readonly online: boolean
+  }>
 }
 export type ExperimentalLocalReportOperation<E = never> = (
   input?: ExperimentalLocalReportInput,
@@ -1602,6 +1608,7 @@ export type ExperimentalLocalCatalogOperation<E = never> = (
 export type ExperimentalLocalPullInput = {
   readonly location?: { readonly directory?: string | undefined } | undefined
   readonly model: string
+  readonly context?: number | undefined
 }
 export type ExperimentalLocalPullOutput = { readonly started: boolean }
 export type ExperimentalLocalPullOperation<E = never> = (
@@ -1626,12 +1633,69 @@ export type ExperimentalLocalUnloadOperation<E = never> = (
   input: ExperimentalLocalUnloadInput,
 ) => Effect.Effect<ExperimentalLocalUnloadOutput, E>
 
+export type ExperimentalLocalHuggingfaceSearchInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly query?: string | undefined
+  readonly sort?: ("downloads" | "recent") | undefined
+  readonly limit?: number | undefined
+}
+export type ExperimentalLocalHuggingfaceSearchOutput = {
+  readonly models: ReadonlyArray<{
+    readonly id: string
+    readonly downloads: number
+    readonly likes: number
+    readonly updated: string
+  }>
+  readonly error?: string | undefined
+}
+export type ExperimentalLocalHuggingfaceSearchOperation<E = never> = (
+  input?: ExperimentalLocalHuggingfaceSearchInput,
+) => Effect.Effect<ExperimentalLocalHuggingfaceSearchOutput, E>
+
+export type ExperimentalLocalHuggingfaceQuantsInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly repo: string
+}
+export type ExperimentalLocalHuggingfaceQuantsOutput = {
+  readonly repo: string
+  readonly name: string
+  readonly quants: ReadonlyArray<{
+    readonly tag: string
+    readonly quantization: string
+    readonly size: number
+    readonly need: number
+    readonly fit: "gpu" | "cpu" | "too-large" | "unknown"
+    readonly contextLength?: number | undefined
+    readonly kvBytesPerToken?: number | undefined
+    readonly installed: boolean
+  }>
+  readonly error?: string | undefined
+}
+export type ExperimentalLocalHuggingfaceQuantsOperation<E = never> = (
+  input: ExperimentalLocalHuggingfaceQuantsInput,
+) => Effect.Effect<ExperimentalLocalHuggingfaceQuantsOutput, E>
+
+export type ExperimentalLocalContextInput = {
+  readonly location?: { readonly directory?: string | undefined } | undefined
+  readonly model: string
+  readonly context: number
+}
+export type ExperimentalLocalContextOutput = { readonly done: boolean }
+export type ExperimentalLocalContextOperation<E = never> = (
+  input: ExperimentalLocalContextInput,
+) => Effect.Effect<ExperimentalLocalContextOutput, E>
+
 export interface ExperimentalLocalApi<E = never> {
   readonly report: ExperimentalLocalReportOperation<E>
   readonly catalog: ExperimentalLocalCatalogOperation<E>
   readonly pull: ExperimentalLocalPullOperation<E>
   readonly delete: ExperimentalLocalDeleteOperation<E>
   readonly unload: ExperimentalLocalUnloadOperation<E>
+  readonly huggingface: {
+    readonly search: ExperimentalLocalHuggingfaceSearchOperation<E>
+    readonly quants: ExperimentalLocalHuggingfaceQuantsOperation<E>
+  }
+  readonly context: ExperimentalLocalContextOperation<E>
 }
 
 export type ExperimentalGenerateTextInput = { readonly prompt: string; readonly model?: Model.Ref | undefined }

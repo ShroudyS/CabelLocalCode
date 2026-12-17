@@ -1,4 +1,10 @@
-import type { LocalModelCatalog, LocalModelInfo, LocalModelReport } from "@opencode/client/promise"
+import type {
+  LocalModelCatalog,
+  LocalModelHuggingFaceModel,
+  LocalModelHuggingFaceQuant,
+  LocalModelInfo,
+  LocalModelReport,
+} from "@opencode/client/promise"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query"
 import { createEffect, createMemo, onCleanup } from "solid-js"
 import { createStore } from "solid-js/store"
@@ -18,6 +24,16 @@ export type CatalogEntry = LocalModelCatalog["entries"][number]
 
 export type Download = LocalModelCatalog["downloads"][number]
 
+export type HuggingFaceModel = LocalModelHuggingFaceModel
+
+export type HuggingFaceQuant = LocalModelHuggingFaceQuant
+
+export type HuggingFaceSort = "downloads" | "recent"
+
+export type LocalTab = "installed" | "huggingface"
+
+export const CONTEXT_PRESETS = [4096, 8192, 16384, 32768] as const
+
 export type Group = { key: "new" | "loaded" | "ready" | "available"; models: ReadonlyArray<Model> }
 
 const groupOrder = ["new", "loaded", "ready", "available"] as const
@@ -27,7 +43,24 @@ export function createLocalAIController() {
   const cache = useQueryClient()
   const language = useLanguage()
   const platform = usePlatform()
-  const [state, set] = createStore({ query: "" })
+
+  const [state, set] = createStore<{
+    query: string
+    tab: LocalTab
+    hfQuery: string
+    hfSearch: string
+    hfSort: HuggingFaceSort
+    repo: string
+    context: number
+  }>({
+    query: "",
+    tab: "installed",
+    hfQuery: "",
+    hfSearch: "",
+    hfSort: "downloads",
+    repo: "",
+    context: 8192,
+  })
 
   const report = useQuery(() => ({
     queryKey: [sdk.scope, "local-ai", "report"],
@@ -42,6 +75,22 @@ export function createLocalAIController() {
     // Poll only while a pull is running; Ollama reports progress through this endpoint.
     refetchInterval: (query: { state: { data?: LocalModelCatalog } }) =>
       query.state.data?.downloads.some((download) => !download.done) ? 1_000 : false,
+  }))
+
+  const huggingFaceSearch = useQuery(() => ({
+    queryKey: [sdk.scope, "local-ai", "hf-search", state.hfSearch, state.hfSort],
+    queryFn: ({ signal }) =>
+      sdk.api.experimental.local.huggingface.search(
+        { query: state.hfSearch, sort: state.hfSort, limit: 20 },
+        { signal },
+      ),
+    enabled: sdk.connection.status() === "connected" && state.tab === "huggingface",
+  }))
+
+  const huggingFaceQuants = useQuery(() => ({
+    queryKey: [sdk.scope, "local-ai", "hf-quants", state.repo],
+    queryFn: ({ signal }) => sdk.api.experimental.local.huggingface.quants({ repo: state.repo }, { signal }),
+    enabled: sdk.connection.status() === "connected" && state.tab === "huggingface" && state.repo.length > 0,
   }))
 
   const models = createMemo(() => report.data?.models ?? [])
@@ -72,7 +121,7 @@ export function createLocalAIController() {
   )
 
   const download = useMutation(() => ({
-    mutationFn: (model: string) => sdk.api.experimental.local.pull({ model }),
+    mutationFn: (input: { model: string; context?: number }) => sdk.api.experimental.local.pull(input),
     onSuccess: (result) => {
       if (!result.started) return
       void cache.invalidateQueries({ queryKey: [sdk.scope, "local-ai", "catalog"] })
@@ -90,7 +139,34 @@ export function createLocalAIController() {
   const refresh = () => {
     void report.refetch()
     void catalog.refetch()
+
+    if (state.repo.length > 0)
+      void cache.invalidateQueries({ queryKey: [sdk.scope, "local-ai", "hf-quants"] })
   }
+
+  const applyContext = useMutation(() => ({
+    mutationFn: (input: { model: string; context: number }) => sdk.api.experimental.local.context(input),
+    onSuccess: (result: { done: boolean }) => {
+      if (!result.done) {
+        showToast({
+          variant: "error",
+          title: language.t("common.requestFailed"),
+          description: language.t("localAI.action.failed"),
+        })
+
+        return
+      }
+
+      refresh()
+      showToast({ variant: "success", title: language.t("localAI.context.saved") })
+    },
+    onError: (error) =>
+      showToast({
+        variant: "error",
+        title: language.t("common.requestFailed"),
+        description: formatServerError(error, language.t),
+      }),
+  }))
 
   // Deleting and unloading both change what the runtime holds, so read both lists again once either finishes.
   const act = (run: (model: string) => Promise<{ done: boolean }>) =>
@@ -145,6 +221,16 @@ export function createLocalAIController() {
   const hardware = createMemo(() => report.data?.hardware)
 
   const runtimes = createMemo(() => report.data?.runtimes ?? [])
+
+  const hfModels = createMemo(() => huggingFaceSearch.data?.models ?? [])
+
+  const hfQuants = createMemo(() => huggingFaceQuants.data?.quants ?? [])
+
+  let searchTimer: ReturnType<typeof setTimeout> | undefined
+
+  onCleanup(() => {
+    if (searchTimer !== undefined) clearTimeout(searchTimer)
+  })
 
   const pressure = createMemo(() => {
     const value = report.data
@@ -219,15 +305,71 @@ export function createLocalAIController() {
     filteredCatalog,
     downloads,
     download,
+    applyContext,
     remove,
     unload,
     groups,
+    huggingFaceSearch,
+    huggingFaceQuants,
+    hfModels,
+    hfQuants,
     query: () => state.query,
     setQuery(query: string) {
       set("query", query)
     },
+    tab: () => state.tab,
+    setTab(tab: LocalTab) {
+      set("tab", tab)
+    },
+    hfQuery: () => state.hfQuery,
+    setHfQuery(value: string) {
+      set("hfQuery", value)
+
+      if (searchTimer !== undefined) clearTimeout(searchTimer)
+
+      searchTimer = setTimeout(() => set("hfSearch", value.trim()), 350)
+    },
+    hfSort: () => state.hfSort,
+    setHfSort(sort: HuggingFaceSort) {
+      set("hfSort", sort)
+    },
+    repo: () => state.repo,
+    selectRepo(repo: string) {
+      set("repo", repo)
+    },
+    clearRepo() {
+      set("repo", "")
+    },
+    context: () => state.context,
+    setContextPreset(context: number) {
+      set("context", context)
+    },
     refresh,
   }
+}
+
+export function contextNeed(quant: HuggingFaceQuant, context: number) {
+  return quant.need + (quant.kvBytesPerToken ?? 0) * context
+}
+
+export function fitForNeed(need: number, hardware: LocalModelReport["hardware"] | undefined) {
+  if (hardware === undefined) return "unknown" as const
+
+  if (hardware.gpus.some((gpu) => need <= gpu.free)) return "gpu" as const
+
+  if (hardware.gpus.some((gpu) => need <= gpu.total)) return "tight" as const
+
+  if (need <= hardware.ramTotal) return "cpu" as const
+
+  return "too-large" as const
+}
+
+export function formatCount(value: number) {
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1)}M`
+
+  if (value >= 1_000) return `${(value / 1_000).toFixed(value >= 10_000 ? 0 : 1)}K`
+
+  return String(value)
 }
 
 function filler(model: Model): Group["key"] {

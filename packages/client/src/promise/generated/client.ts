@@ -123,6 +123,12 @@ import type {
   ExperimentalLocalDeleteOutput,
   ExperimentalLocalUnloadInput,
   ExperimentalLocalUnloadOutput,
+  ExperimentalLocalHuggingfaceSearchInput,
+  ExperimentalLocalHuggingfaceSearchOutput,
+  ExperimentalLocalHuggingfaceQuantsInput,
+  ExperimentalLocalHuggingfaceQuantsOutput,
+  ExperimentalLocalContextInput,
+  ExperimentalLocalContextOutput,
   ExperimentalGenerateTextInput,
   ExperimentalGenerateTextOutput,
   ExperimentalGenerateImageInput,
@@ -1310,7 +1316,7 @@ export function make(options: ClientOptions) {
               method: "POST",
               path: `/api/experimental/local/pull`,
               query: { location: input["location"] },
-              body: { model: input["model"] },
+              body: { model: input["model"], context: input["context"] },
               successStatus: 200,
               declaredStatuses: [400, 401, 404],
               empty: false,
@@ -1337,6 +1343,50 @@ export function make(options: ClientOptions) {
               path: `/api/experimental/local/unload`,
               query: { location: input["location"] },
               body: { model: input["model"] },
+              successStatus: 200,
+              declaredStatuses: [400, 401, 404],
+              empty: false,
+            },
+            requestOptions,
+          ),
+        huggingface: {
+          search: (input?: ExperimentalLocalHuggingfaceSearchInput, requestOptions?: RequestOptions) =>
+            request<ExperimentalLocalHuggingfaceSearchOutput>(
+              {
+                method: "GET",
+                path: `/api/experimental/local/huggingface/search`,
+                query: {
+                  location: input?.["location"],
+                  query: input?.["query"],
+                  sort: input?.["sort"],
+                  limit: input?.["limit"],
+                },
+                successStatus: 200,
+                declaredStatuses: [400, 401, 404],
+                empty: false,
+              },
+              requestOptions,
+            ),
+          quants: (input: ExperimentalLocalHuggingfaceQuantsInput, requestOptions?: RequestOptions) =>
+            request<ExperimentalLocalHuggingfaceQuantsOutput>(
+              {
+                method: "GET",
+                path: `/api/experimental/local/huggingface/quants`,
+                query: { location: input["location"], repo: input["repo"] },
+                successStatus: 200,
+                declaredStatuses: [400, 401, 404],
+                empty: false,
+              },
+              requestOptions,
+            ),
+        },
+        context: (input: ExperimentalLocalContextInput, requestOptions?: RequestOptions) =>
+          request<ExperimentalLocalContextOutput>(
+            {
+              method: "POST",
+              path: `/api/experimental/local/context`,
+              query: { location: input["location"] },
+              body: { model: input["model"], context: input["context"] },
               successStatus: 200,
               declaredStatuses: [400, 401, 404],
               empty: false,

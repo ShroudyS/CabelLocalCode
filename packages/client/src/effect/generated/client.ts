@@ -129,6 +129,12 @@ import type {
   ExperimentalLocalDeleteOutput,
   ExperimentalLocalUnloadInput,
   ExperimentalLocalUnloadOutput,
+  ExperimentalLocalHuggingfaceSearchInput,
+  ExperimentalLocalHuggingfaceSearchOutput,
+  ExperimentalLocalHuggingfaceQuantsInput,
+  ExperimentalLocalHuggingfaceQuantsOutput,
+  ExperimentalLocalContextInput,
+  ExperimentalLocalContextOutput,
   ExperimentalGenerateTextInput,
   ExperimentalGenerateTextOutput,
   ExperimentalGenerateImageInput,
@@ -1044,9 +1050,10 @@ const EndpointExperimentalLocalCatalog =
 const EndpointExperimentalLocalPull =
   (raw: RawClient["server.experimental.local"]) => (input: ExperimentalLocalPullInput) =>
     preserveEffect<ExperimentalLocalPullOutput>()(
-      raw["local.pull"]({ query: { location: input["location"] }, payload: { model: input["model"] } }).pipe(
-        Effect.mapError(mapClientError),
-      ),
+      raw["local.pull"]({
+        query: { location: input["location"] },
+        payload: { model: input["model"], context: input["context"] },
+      }).pipe(Effect.mapError(mapClientError)),
     )
 
 const EndpointExperimentalLocalDelete =
@@ -1065,12 +1072,47 @@ const EndpointExperimentalLocalUnload =
       ),
     )
 
+const EndpointExperimentalLocalHuggingfaceSearch =
+  (raw: RawClient["server.experimental.local"]) => (input?: ExperimentalLocalHuggingfaceSearchInput) =>
+    preserveEffect<ExperimentalLocalHuggingfaceSearchOutput>()(
+      raw["local.huggingface.search"]({
+        query: {
+          location: input?.["location"],
+          query: input?.["query"],
+          sort: input?.["sort"],
+          limit: input?.["limit"],
+        },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
+const EndpointExperimentalLocalHuggingfaceQuants =
+  (raw: RawClient["server.experimental.local"]) => (input: ExperimentalLocalHuggingfaceQuantsInput) =>
+    preserveEffect<ExperimentalLocalHuggingfaceQuantsOutput>()(
+      raw["local.huggingface.quants"]({ query: { location: input["location"], repo: input["repo"] } }).pipe(
+        Effect.mapError(mapClientError),
+      ),
+    )
+
+const EndpointExperimentalLocalContext =
+  (raw: RawClient["server.experimental.local"]) => (input: ExperimentalLocalContextInput) =>
+    preserveEffect<ExperimentalLocalContextOutput>()(
+      raw["local.context"]({
+        query: { location: input["location"] },
+        payload: { model: input["model"], context: input["context"] },
+      }).pipe(Effect.mapError(mapClientError)),
+    )
+
 const adaptGroupExperimentalLocal = (raw: RawClient["server.experimental.local"]) => ({
   report: EndpointExperimentalLocalReport(raw),
   catalog: EndpointExperimentalLocalCatalog(raw),
   pull: EndpointExperimentalLocalPull(raw),
   delete: EndpointExperimentalLocalDelete(raw),
   unload: EndpointExperimentalLocalUnload(raw),
+  huggingface: {
+    search: EndpointExperimentalLocalHuggingfaceSearch(raw),
+    quants: EndpointExperimentalLocalHuggingfaceQuants(raw),
+  },
+  context: EndpointExperimentalLocalContext(raw),
 })
 
 const EndpointExperimentalGenerateText =
