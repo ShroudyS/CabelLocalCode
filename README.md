@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.0.3-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.1.0-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
@@ -30,7 +30,25 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **Release 1.0.3. CabelLocalCode now checks for a newer release when it starts and shows a quiet banner with the installer link when one is available. The Local AI panel also has a Copy diagnostics button that puts your OS, CLC version, GPU and VRAM, local server status and ports, and installed models on the clipboard.**
+> **Release 1.1.0. The Local AI panel now has a Hugging Face tab for browsing public GGUF repositories, comparing exact quantization sizes, and checking VRAM fit with a KV-cache estimate. Choose a 4K, 8K, 16K, or 32K context window before downloading or for any downloaded Ollama model. This release also fixes a 404 error when chatting with local models.**
+
+---
+
+## Screenshots
+
+<div align="center">
+
+| Main page | Local AI panel |
+|:---:|:---:|
+| <img src="screenshots/main-page.png" width="440" alt="Main page"> | <img src="screenshots/local-ai-panel.png" width="440" alt="Local AI panel"> |
+| **Main page** | **Local AI panel** |
+
+| About |
+|:---:|
+| <img src="screenshots/about.png" width="440" alt="About"> |
+| **About** |
+
+</div>
 
 ---
 
@@ -51,6 +69,8 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 - 🧠 **Local models only** — Ollama, LM Studio, vLLM, or any OpenAI-compatible server
 - 📚 **Model catalog** — a built-in list of coding models with sizes and requirements: search, compare, and download right from the app through Ollama
+- 🤗 **Hugging Face GGUF** — search public GGUF repositories, compare every quantization with its exact size and VRAM fit, and download the tag through Ollama
+- 🧠 **Context window control** — pick 4K, 8K, 16K, or 32K context for a download or any saved Ollama model, with a KV-cache and free-VRAM check
 - ✅ **Hardware compatibility check** — every model shows whether it **fits your PC** (CPU, RAM, VRAM)
 - 📥 **Model statuses** — what is downloaded, what is currently loaded, and how much load it puts on your system
 - 📊 **Local AI panel** — opens from the sidebar and shows live CPU / RAM / VRAM pressure, every model grouped by state, and the same compatibility verdicts as the catalog
@@ -117,9 +137,9 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 | OS | File | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.3.exe` | ✅ Current release |
-| **macOS** | `CabelLocalCode-1.0.3.dmg` | 🚧 Planned |
-| **Linux** | `CabelLocalCode-1.0.3.AppImage` | 🚧 Planned |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ Current release |
+| **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 Planned |
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
@@ -185,6 +205,11 @@ The sidebar's **Local AI** entry opens a live overview instead of a static list:
 | **Available** | models the server can pull but you have not downloaded yet |
 
 Every row keeps the size, parameter count, quantization and the **fits your PC** verdict, and the search field filters all groups at once.
+
+The panel has two tabs:
+
+- **Installed** — the live overview above, with a **Context** selector on every downloaded Ollama model (4K, 8K, 16K, 32K).
+- **Hugging Face** — search public GGUF repositories, sort by downloads or recent updates, and open a repository to see each quantization with its exact file size. Fit badges show whether the weights and context fit in **free VRAM**, **tight VRAM**, CPU RAM, or are too large. Before downloading, pick the context window preset; the panel estimates the KV cache and the total memory needed for weights plus context.
 
 ### Recommended coding models
 
@@ -274,7 +299,8 @@ Open **Local AI** and press **Refresh**. If Ollama is installed, CLC starts it f
 - [x] Live GPU / CPU load metrics (Local AI panel)
 - [x] Built-in model catalog with in-app downloads
 - [x] Windows installer with install-folder choice and automatic Ollama setup
-- [ ] Hugging Face integration
+- [x] Hugging Face GGUF integration
+- [x] Context window presets with KV-cache estimate
 - [ ] Hooks system for customization
 - [ ] macOS build
 - [ ] Linux build

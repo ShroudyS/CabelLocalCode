@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/Version-1.0.3-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/Version-1.1.0-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/Lizenz-MIT-22c55e?style=for-the-badge" alt="Lizenz">
 <img src="https://img.shields.io/badge/Plattform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plattform">
 <img src="https://img.shields.io/badge/100%25%20lokal-22c55e?style=for-the-badge" alt="100% lokal">
@@ -30,7 +30,25 @@
 
 > **CLC = CabelLocalCode.** Beide Namen meinen diese App.
 
-> **Version 1.0.3. CabelLocalCode prüft beim Start, ob eine neue Version verfügbar ist, und zeigt dann ein ruhiges Banner mit Installer-Link. Das Local-AI-Panel hat außerdem eine Schaltfläche Copy diagnostics, die Betriebssystem, CLC-Version, GPUs und VRAM, Status und Ports der lokalen Server sowie installierte Modelle in die Zwischenablage kopiert.**
+> **Version 1.1.0. Das Local-AI-Panel hat jetzt einen Hugging-Face-Tab: öffentliche GGUF-Repositorys durchsuchen, exakte Größen der Quantisierungen vergleichen und den VRAM-Bedarf mit KV-Cache-Schätzung prüfen. Wähle vor dem Download oder für jedes heruntergeladene Ollama-Modell ein Kontextfenster von 4K, 8K, 16K oder 32K. Außerdem behebt dieses Release einen 404-Fehler beim Chatten mit lokalen Modellen.**
+
+---
+
+## Screenshots
+
+<div align="center">
+
+| Hauptseite | Local-AI-Panel |
+|:---:|:---:|
+| <img src="screenshots/main-page.png" width="440" alt="Hauptseite"> | <img src="screenshots/local-ai-panel.png" width="440" alt="Local-AI-Panel"> |
+| **Hauptseite** | **Local-AI-Panel** |
+
+| Über |
+|:---:|
+| <img src="screenshots/about.png" width="440" alt="Über"> |
+| **Über** |
+
+</div>
 
 ---
 
@@ -51,6 +69,8 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 
 - 🧠 **Nur lokale Modelle** — Ollama, LM Studio, vLLM oder jeder OpenAI-kompatible Server
 - 📚 **Modellkatalog** — integrierte Liste von Coding-Modellen mit Größen und Anforderungen: suchen, vergleichen und direkt in der App über Ollama herunterladen
+- 🤗 **Hugging Face GGUF** — öffentliche GGUF-Repositorys durchsuchen, jede Quantisierung mit exakter Größe und VRAM-Prüfung vergleichen und über Ollama herunterladen
+- 🧠 **Kontextfenster** — 4K, 8K, 16K oder 32K Kontext für einen Download oder jedes gespeicherte Ollama-Modell wählen, mit KV-Cache- und Frei-VRAM-Check
 - ✅ **Hardware-Prüfung** — jedes Modell zeigt, ob es **auf deinen PC passt** (CPU, RAM, VRAM)
 - 📥 **Modellstatus** — was heruntergeladen ist, was gerade geladen ist und wie stark das System belastet wird
 - 📊 **Local-AI-Panel** — aus der Seitenleiste geöffnet, mit Live-Werten zu CPU / RAM / VRAM, allen Modellen nach Status gruppiert und denselben Kompatibilitätsurteilen wie im Katalog
@@ -117,9 +137,9 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 
 | OS | Datei | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.3.exe` | ✅ Aktuelle Version |
-| **macOS** | `CabelLocalCode-1.0.3.dmg` | 🚧 Geplant |
-| **Linux** | `CabelLocalCode-1.0.3.AppImage` | 🚧 Geplant |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ Aktuelle Version |
+| **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 Geplant |
+| **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 Geplant |
 
 > 🪟 Diese Version ist nur für Windows (x64). macOS und Linux stehen auf der [Roadmap](#roadmap).
 
@@ -185,6 +205,11 @@ Der Eintrag **Local AI** in der Seitenleiste öffnet eine Live-Übersicht statt 
 | **Verfügbar** | Modelle, die der Server laden kann, die du aber noch nicht hast |
 
 Jede Zeile behält Größe, Parameterzahl, Quantisierung und das Urteil **passt auf deinen PC**, und die Suche filtert alle Gruppen gleichzeitig.
+
+Das Panel hat zwei Tabs:
+
+- **Installiert** — die Live-Übersicht oben, mit einer **Kontext**-Auswahl für jedes heruntergeladene Ollama-Modell (4K, 8K, 16K, 32K).
+- **Hugging Face** — öffentliche GGUF-Repositorys durchsuchen, nach Downloads oder letzten Updates sortieren und ein Repository öffnen, um jede Quantisierung mit exakter Dateigröße zu sehen. Die Badges zeigen, ob Gewichte plus Kontext in den **freien VRAM**, **knappen VRAM**, CPU-RAM passen oder zu groß sind. Wähle vor dem Download ein Kontext-Preset; das Panel schätzt den KV-Cache und den Gesamtspeicher für Gewichte plus Kontext.
 
 ### Empfohlene Coding-Modelle
 
@@ -274,7 +299,8 @@ Offne **Local AI** und klicke auf **Refresh**. Ist Ollama installiert, startet C
 - [x] Live-Metriken für GPU / CPU (Local-AI-Panel)
 - [x] Integrierter Modellkatalog mit Download in der App
 - [x] Windows-Installer mit Ordnerauswahl und automatischer Ollama-Einrichtung
-- [ ] Hugging-Face-Integration
+- [x] Hugging-Face-GGUF-Integration
+- [x] Kontext-Presets mit KV-Cache-Schätzung
 - [ ] Hooks-System zur Anpassung
 - [ ] macOS-Build
 - [ ] Linux-Build

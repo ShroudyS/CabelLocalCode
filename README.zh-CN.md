@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/版本-1.0.3-2563eb?style=for-the-badge" alt="版本">
+<img src="https://img.shields.io/badge/版本-1.1.0-2563eb?style=for-the-badge" alt="版本">
 <img src="https://img.shields.io/badge/许可证-MIT-22c55e?style=for-the-badge" alt="许可证">
 <img src="https://img.shields.io/badge/平台-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="平台">
 <img src="https://img.shields.io/badge/100%25%20本地-22c55e?style=for-the-badge" alt="100% 本地">
@@ -30,7 +30,25 @@
 
 > **CLC = CabelLocalCode。** 两个名字指的是同一个应用。
 
-> **版本 1.0.3。CabelLocalCode 启动时会检查是否有新版本；如果有，就在角落显示一个安静的横幅和安装包链接。Local AI 面板新增了 Copy diagnostics 按钮，可将系统信息、CLC 版本、显卡与显存、本地服务器状态和端口以及已安装模型复制到剪贴板。**
+> **版本 1.1.0。Local AI 面板新增 Hugging Face 标签页，可浏览公开的 GGUF 仓库、比较各量化的精确大小，并结合 KV 缓存估算检查显存占用。下载前或对任何已下载的 Ollama 模型，都可以选择 4K、8K、16K 或 32K 上下文窗口。此版本还修复了与本地模型对话时的 404 错误。**
+
+---
+
+## 截图
+
+<div align="center">
+
+| 主页 | Local AI 面板 |
+|:---:|:---:|
+| <img src="screenshots/main-page.png" width="440" alt="主页"> | <img src="screenshots/local-ai-panel.png" width="440" alt="Local AI 面板"> |
+| **主页** | **Local AI 面板** |
+
+| 关于 |
+|:---:|
+| <img src="screenshots/about.png" width="440" alt="关于"> |
+| **关于** |
+
+</div>
 
 ---
 
@@ -51,6 +69,8 @@
 
 - 🧠 **仅本地模型** — Ollama、LM Studio、vLLM 或任何兼容 OpenAI 的服务器
 - 📚 **模型目录** — 内置编程模型列表，含大小与需求：可搜索、比较，并通过 Ollama 直接在应用内下载
+- 🤗 **Hugging Face GGUF** — 搜索公开的 GGUF 仓库，比较每个量化的精确大小和显存适配，并通过 Ollama 下载
+- 🧠 **上下文窗口控制** — 为下载或已保存的 Ollama 模型选择 4K、8K、16K 或 32K 上下文，并估算 KV 缓存与可用显存
 - ✅ **硬件检查** — 每个模型都会显示是否**适合你的电脑**（CPU、内存、显存）
 - 📥 **模型状态** — 已下载、当前已加载，以及对系统的负载
 - 📊 **Local AI 面板** — 从侧边栏打开，实时显示 CPU / 内存 / 显存压力，按状态分组的所有模型，并给出与目录相同的兼容性结论
@@ -117,9 +137,9 @@
 
 | 系统 | 文件 | 状态 |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.0.3.exe` | ✅ 当前版本 |
-| **macOS** | `CabelLocalCode-1.0.3.dmg` | 🚧 计划中 |
-| **Linux** | `CabelLocalCode-1.0.3.AppImage` | 🚧 计划中 |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ 当前版本 |
+| **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 计划中 |
+| **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 计划中 |
 
 > 🪟 本版本仅支持 Windows（x64）。macOS 和 Linux 见[路线图](#路线图)。
 
@@ -185,6 +205,11 @@
 | **可用** | 服务器可拉取但你尚未下载的模型 |
 
 每一行都保留大小、参数量、量化和**是否适合本机**的结论，搜索框会同时筛选所有分组。
+
+面板有两个标签页：
+
+- **已安装** — 上方的实时概览，每个已下载的 Ollama 模型都有**上下文**选择器（4K、8K、16K、32K）。
+- **Hugging Face** — 搜索公开的 GGUF 仓库，可按下载量或最近更新排序；打开仓库可查看每个量化的精确文件大小。标记会显示权重加上下文是否能放入**可用显存**、**显存紧张**、CPU 内存，或过大。下载前先选择上下文预设，面板会估算 KV 缓存以及权重加上下文所需的总内存。
 
 > 🔄 **模型列表为空？** 启动 Ollama，然后重新打开 **Local AI**。如果目录仍为空，请重启 CabelLocalCode — 启动时会重新询问提供商。
 
@@ -276,7 +301,8 @@ Windows 安装程序可以自动下载并配置。如果失败（例如没有网
 - [x] GPU / CPU 实时指标（Local AI 面板）
 - [x] 内置模型目录与应用内下载
 - [x] 支持选择目录并自动安装 Ollama 的 Windows 安装程序
-- [ ] Hugging Face 集成
+- [x] Hugging Face GGUF 集成
+- [x] 带 KV 缓存估算的上下文预设
 - [ ] 用于自定义的 Hooks 系统
 - [ ] macOS 版本
 - [ ] Linux 版本
