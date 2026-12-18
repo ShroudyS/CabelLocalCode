@@ -4,14 +4,36 @@ Release notes for CabelLocalCode, newest first.
 
 ## v1.1.0 - 2026-12-17
 
-This release adds a Hugging Face GGUF browser, KV-cache and VRAM estimates, configurable context windows, and a durable fix for the 404 error when chatting with local models.
+This release adds a standalone Windows CLI, raises configurable context windows to 4M in both the desktop app and the CLI, adds a Hugging Face GGUF browser with KV-cache and VRAM estimates, and includes a durable fix for the 404 error when chatting with local models.
 
 ### Highlights
 
+- **Standalone Windows CLI.** `CabelLocalCode-CLI-1.1.0.exe` is a console build with the same local model management as the desktop app: status, catalog, Hugging Face search, quantizations, downloads, delete, unload and context.
+- **Context windows up to 4M.** Choose 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, or 4M (4,194,304 tokens) in the Local AI panel, or pass exact token counts and K/M suffixes such as `128K` or `4M` to the CLI.
 - **Hugging Face GGUF tab.** The Local AI panel now has Installed and Hugging Face tabs. Search public GGUF repositories, sort by downloads or recent updates, and open a repository to see every quantization with its exact file size.
 - **VRAM and KV-cache estimates.** CLC reads each GGUF header for the maximum context length and estimates KV-cache size per token. Every quantization shows whether the weights plus the chosen context fit in free VRAM, fit tightly in total VRAM, run on CPU RAM, or are too large.
-- **Context window presets.** Choose a 4K, 8K, 16K, or 32K context window (8K by default) before downloading an HF model or for any downloaded Ollama model. CLC saves the setting through Ollama's `/api/create` and reloads the model.
 - **Fixed 404 when chatting.** Local OpenAI-compatible providers normalize their chat base URL to `/v1` during discovery and again when provider or model settings are read from config, so requests reach Ollama's `/v1/chat/completions` instead of returning 404.
+
+### Windows CLI
+
+- Download `CabelLocalCode-CLI-1.1.0.exe` from the release assets and run it from any console. Without arguments it starts the interactive TUI; pass `models` commands for direct local model management.
+- It uses the same local server and Ollama runtime as the desktop app, so models and settings are shared. Pass `--standalone` to start a private local server instead of using the background service.
+- `models status [--search <text>] [--loaded] [--json]` - local models, state, size, details, context, memory use and whether each fits this PC.
+- `models catalog [--search <text>] [--json]` - curated models available to download, with shell-friendly tables.
+- `models search <query> [--sort downloads|recent] [--limit <1-50>] [--json]` - search Hugging Face GGUF repositories.
+- `models quants <repo> [--json]` - list a repository's GGUF quantizations with size, required memory, fit and maximum context.
+- `models pull <model> [--context <window>]` - download through Ollama with live progress and optionally apply a context window when the download finishes.
+- `models context <model> <window>` - set a model's context window and unload it so the next request uses it.
+- `models unload <model>` and `models delete <model>` - free memory or disk.
+- CLI context windows accept exact token counts and K/M suffixes (for example `131072`, `128K`, `1.5M`, `4M`) from 1 to 4,194,304 tokens and reject invalid values with a clear error.
+
+### Context window presets up to 4M
+
+- The Local AI panel offers 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M and 4M (4,194,304 tokens) context windows in both the Installed and Hugging Face tabs.
+- In the Hugging Face tab the context selector is a dropdown so it can hold the full preset range; it drives the memory estimates and the context stored with a downloaded quantization.
+- For installed Ollama models, the Installed tab has a Context selector. Changing it applies the value via Ollama's `/api/create` and reloads the model; an existing custom context remains selectable.
+- CLC reads the configured `num_ctx` value back from Ollama `/api/show` (including values formatted in scientific notation such as `4.194304e+06`) in core discovery, the Ollama provider plugin, CLI `models status` and core inspect, so a saved 4M context is reported correctly instead of falling back to the GGUF metadata default.
+- Context controls appear only for the managed Ollama runtime; other local runtimes stay read-only.
 
 ### Hugging Face GGUF browser
 
@@ -26,13 +48,6 @@ This release adds a Hugging Face GGUF browser, KV-cache and VRAM estimates, conf
 - Each quantization shows its file size, the estimated KV cache at the selected context window, and the combined memory requirement.
 - Fit badges compare the requirement with your GPU memory: **VRAM** fits in free VRAM, **Tight VRAM** fits only in total VRAM, **CPU only** does not fit in VRAM, plus **Too large** and **Unknown size**.
 - Estimates update when you change the context window, before you start a download.
-
-### Context window presets
-
-- Choose 4K, 8K, 16K, or 32K tokens (4096, 8192, 16384, or 32768; 8192 by default).
-- In the Hugging Face tab the selector drives the memory estimates and the context stored with a downloaded quantization.
-- For installed Ollama models, the Installed tab has a Context selector. Changing it applies the value via Ollama's `/api/create` and reloads the model; an existing custom context remains selectable.
-- Context controls appear only for the managed Ollama runtime; other local runtimes stay read-only.
 
 ### Fixed 404 when chatting with local models
 

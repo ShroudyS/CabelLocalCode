@@ -51,6 +51,7 @@ describe("OllamaPlugin", () => {
                 return Response.json({
                   models: [
                     summary("gemma3:4b", "gemma-digest", "gemma3"),
+                    summary("configured-context", "configured-digest"),
                     summary("unknown-context", "unknown-digest"),
                     summary("nomic-embed", "embed-digest"),
                     summary("removed-model", "removed-digest"),
@@ -66,9 +67,11 @@ describe("OllamaPlugin", () => {
                       capabilities: ["completion", "tools", "vision"],
                       model_info: { "gemma3.context_length": 131_072 },
                     }
-                  : body.model === "unknown-context"
-                    ? show({ family: "unknown", capabilities: ["completion"], context: 0 })
-                    : show({ family: "nomic-bert", capabilities: ["embedding"], context: 8192 }),
+                  : body.model === "configured-context"
+                    ? { ...show({ capabilities: ["completion"], context: 131_072 }), parameters: "num_ctx 4194304" }
+                    : body.model === "unknown-context"
+                      ? show({ family: "unknown", capabilities: ["completion"], context: 0 })
+                      : show({ family: "nomic-bert", capabilities: ["embedding"], context: 8192 }),
               )
             },
           }),
@@ -100,6 +103,9 @@ describe("OllamaPlugin", () => {
             family: "gemma3",
             capabilities: { tools: true, input: ["text", "image"], output: ["text"] },
             limit: { context: 131_072, output: 32_000 },
+          })
+          expect(yield* modelState.get(providerID, Model.ID.make("configured-context"))).toMatchObject({
+            limit: { context: 4_194_304, output: 32_000 },
           })
           expect(yield* modelState.get(providerID, Model.ID.make("unknown-context"))).toMatchObject({
             limit: { context: 200_000, output: 32_000 },

@@ -31,6 +31,7 @@ const ShowResponse = Schema.Struct({
   details: Details.pipe(Schema.optional),
   template: Schema.String.pipe(Schema.optional),
   capabilities: Schema.Array(Schema.String).pipe(Schema.optional),
+  serving_context_length: Schema.Finite.pipe(Schema.optional),
   model_info: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optional),
 })
 
@@ -84,11 +85,24 @@ export const make = createLocalProviderPlugin({
     family: item.show.details?.family || item.details.family,
     tools: item.show.capabilities?.includes("tools"),
     vision: item.show.capabilities?.includes("vision"),
-    context: Object.entries(item.show.model_info ?? {}).flatMap(([key, value]) =>
-      key.endsWith(".context_length") && typeof value === "number" && value > 0 ? [value] : [],
-    )[0],
+    context: contextWindow(item.show),
   }),
 })
+
+// A context saved through the Local AI panel or CLI lives in the model's num_ctx parameter, not in the GGUF metadata.
+function contextWindow(show: typeof ShowResponse.Type) {
+  const configured = show.parameters
+    ?.split(/\r?\n/)
+    .map((line) => /^\s*num_ctx\s+(\S+)\s*$/.exec(line)?.[1])
+    .map((value) => (value === undefined ? undefined : Number(value)))
+    .find((value) => value !== undefined && Number.isSafeInteger(value) && value > 0)
+  if (configured !== undefined) return configured
+  if (show.serving_context_length !== undefined && show.serving_context_length > 0)
+    return show.serving_context_length
+  return Object.entries(show.model_info ?? {}).flatMap(([key, value]) =>
+    key.endsWith(".context_length") && typeof value === "number" && value > 0 ? [value] : [],
+  )[0]
+}
 
 // The panel can start Ollama after launch, so poll often enough that its models show up right after that.
 export const OllamaPlugin = make(undefined, "10 seconds")

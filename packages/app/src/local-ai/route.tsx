@@ -660,6 +660,12 @@ const FitBadge: Component<{ fit: Model["fit"] | "tight" }> = (props) => {
 function formatContext(context: number) {
   const thousands = context / 1024
 
+  if (thousands >= 1024) {
+    const millions = thousands / 1024
+
+    return `${Number.isInteger(millions) ? millions : millions.toFixed(1)}M`
+  }
+
   return `${Number.isInteger(thousands) ? thousands : thousands.toFixed(1)}K`
 }
 
@@ -703,17 +709,17 @@ const HuggingFace: Component<{ controller: ReturnType<typeof createLocalAIContro
         <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-muted">
           {language.t("localAI.hf.context")}
         </span>
-        <SegmentedControl
-          value={String(props.controller.context())}
-          onChange={(value) => {
-            const preset = CONTEXT_PRESETS.find((preset) => String(preset) === value)
-
-            if (preset !== undefined) props.controller.setContextPreset(preset)
+        <Select
+          appearance="small"
+          options={[...CONTEXT_PRESETS]}
+          current={props.controller.context()}
+          value={(context) => String(context)}
+          label={(context) => formatContext(context)}
+          onSelect={(context) => {
+            if (context !== null && context !== props.controller.context()) props.controller.setContextPreset(context)
           }}
           aria-label={language.t("localAI.hf.context")}
-        >
-          <For each={CONTEXT_PRESETS}>{(preset) => <SegmentedControlItem value={String(preset)}>{formatContext(preset)}</SegmentedControlItem>}</For>
-        </SegmentedControl>
+        />
       </div>
       <Show when={props.controller.repo().length === 0} fallback={<HuggingFaceQuants controller={props.controller} />}>
         <HuggingFaceResults controller={props.controller} />

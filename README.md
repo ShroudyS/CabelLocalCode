@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **Release 1.1.0. The Local AI panel now has a Hugging Face tab for browsing public GGUF repositories, comparing exact quantization sizes, and checking VRAM fit with a KV-cache estimate. Choose a 4K, 8K, 16K, or 32K context window before downloading or for any downloaded Ollama model. This release also fixes a 404 error when chatting with local models.**
+> **Release 1.1.0. The Local AI panel now has a Hugging Face tab for browsing public GGUF repositories, comparing exact quantization sizes, and checking VRAM fit with a KV-cache estimate. Choose a context window from 4K up to 4M (4,194,304 tokens) before downloading or for any downloaded Ollama model. CabelLocalCode also ships a standalone Windows CLI with the same local model management. This release fixes a 404 error when chatting with local models.**
 
 ---
 
@@ -70,7 +70,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 - 🧠 **Local models only** — Ollama, LM Studio, vLLM, or any OpenAI-compatible server
 - 📚 **Model catalog** — a built-in list of coding models with sizes and requirements: search, compare, and download right from the app through Ollama
 - 🤗 **Hugging Face GGUF** — search public GGUF repositories, compare every quantization with its exact size and VRAM fit, and download the tag through Ollama
-- 🧠 **Context window control** — pick 4K, 8K, 16K, or 32K context for a download or any saved Ollama model, with a KV-cache and free-VRAM check
+- 🧠 **Context window control** — pick a context from 4K up to 4M (4,194,304 tokens) for a download or any saved Ollama model, in the desktop app or CLI, with a KV-cache and free-VRAM check
 - ✅ **Hardware compatibility check** — every model shows whether it **fits your PC** (CPU, RAM, VRAM)
 - 📥 **Model statuses** — what is downloaded, what is currently loaded, and how much load it puts on your system
 - 📊 **Local AI panel** — opens from the sidebar and shows live CPU / RAM / VRAM pressure, every model grouped by state, and the same compatibility verdicts as the catalog
@@ -138,8 +138,11 @@ Models run on your own machine, and the app just gives them a great interface. Y
 | OS | File | Status |
 |---|---|---|
 | **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ Current release |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.0.exe` | ✅ Current release |
 | **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 Planned |
 | **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 Planned |
+
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` is an optional standalone console build. It shares local models and settings with the desktop app; see [CLI commands](#cli-commands).
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
@@ -208,8 +211,8 @@ Every row keeps the size, parameter count, quantization and the **fits your PC**
 
 The panel has two tabs:
 
-- **Installed** — the live overview above, with a **Context** selector on every downloaded Ollama model (4K, 8K, 16K, 32K).
-- **Hugging Face** — search public GGUF repositories, sort by downloads or recent updates, and open a repository to see each quantization with its exact file size. Fit badges show whether the weights and context fit in **free VRAM**, **tight VRAM**, CPU RAM, or are too large. Before downloading, pick the context window preset; the panel estimates the KV cache and the total memory needed for weights plus context.
+- **Installed** — the live overview above, with a **Context** selector on every downloaded Ollama model (4K up to 4M, 4,194,304 tokens).
+- **Hugging Face** — search public GGUF repositories, sort by downloads or recent updates, and open a repository to see each quantization with its exact file size. Fit badges show whether the weights and context fit in **free VRAM**, **tight VRAM**, CPU RAM, or are too large. Before downloading, pick the context window preset (4K to 4M); the panel estimates the KV cache and the total memory needed for weights plus context.
 
 ### Recommended coding models
 
@@ -224,23 +227,39 @@ The panel has two tabs:
 
 ---
 
-## CLI commands <sup>🚧 planned</sup>
+## CLI commands
 
-> The first release focuses on the Windows desktop app. The CLI is planned and not part of the initial download; commands below show the intended interface.
+`CabelLocalCode-CLI-1.1.0.exe` is a standalone Windows console build with the same local model management as the desktop app. Run it with no arguments for the interactive TUI, or pass `models` commands. Pass `--standalone` to start a private local server instead of using the background service.
 
 ```bash
-# Status of all models (downloaded, loaded, compatibility)
-cabellocalcode models status
+# Status of all models (downloaded, loaded, context, compatibility)
+CabelLocalCode-CLI-1.1.0.exe models status
 
 # Only models loaded right now
-cabellocalcode models status --loaded
+CabelLocalCode-CLI-1.1.0.exe models status --loaded
 
-# Search by name
-cabellocalcode models status --search qwen
+# Search by name or print machine-readable output
+CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
 
-# Machine-readable output
-cabellocalcode models status --json
+# Curated model catalog
+CabelLocalCode-CLI-1.1.0.exe models catalog
+
+# Search Hugging Face GGUF repositories and list quantizations
+CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
+
+# Download a model and set its context window (up to 4M)
+CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+
+# Change the context window of an installed model (for example 128K or 4M)
+CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+
+# Unload from memory or delete from disk
+CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
 ```
+
+> 🧠 **Context windows up to 4M.** Both the desktop Local AI panel and `models context` accept exact token counts and K/M suffixes (`128K`, `1.5M`, `4M`) from 1 to 4,194,304 tokens. Changing the context unloads the model so the next request uses the new value.
 
 ---
 
@@ -300,11 +319,11 @@ Open **Local AI** and press **Refresh**. If Ollama is installed, CLC starts it f
 - [x] Built-in model catalog with in-app downloads
 - [x] Windows installer with install-folder choice and automatic Ollama setup
 - [x] Hugging Face GGUF integration
-- [x] Context window presets with KV-cache estimate
+- [x] Context window presets with KV-cache estimate (4K to 4M)
+- [x] Standalone Windows CLI with local model commands
 - [ ] Hooks system for customization
 - [ ] macOS build
 - [ ] Linux build
-- [ ] CLI (`cabellocalcode models status`)
 
 ---
 

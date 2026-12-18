@@ -88,6 +88,13 @@ const Handlers = Runtime.handlers(Commands, {
   models: {
     $: () => import("./commands/handlers/models/list"),
     status: () => import("./commands/handlers/models/status"),
+    catalog: () => import("./commands/handlers/models/catalog"),
+    search: () => import("./commands/handlers/models/search"),
+    quants: () => import("./commands/handlers/models/quants"),
+    pull: () => import("./commands/handlers/models/pull"),
+    delete: () => import("./commands/handlers/models/delete"),
+    unload: () => import("./commands/handlers/models/unload"),
+    context: () => import("./commands/handlers/models/context"),
   },
   stats: () => import("./commands/handlers/stats"),
   mini: () => import("./commands/handlers/mini"),

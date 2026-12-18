@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Beide Namen meinen diese App.
 
-> **Version 1.1.0. Das Local-AI-Panel hat jetzt einen Hugging-Face-Tab: öffentliche GGUF-Repositorys durchsuchen, exakte Größen der Quantisierungen vergleichen und den VRAM-Bedarf mit KV-Cache-Schätzung prüfen. Wähle vor dem Download oder für jedes heruntergeladene Ollama-Modell ein Kontextfenster von 4K, 8K, 16K oder 32K. Außerdem behebt dieses Release einen 404-Fehler beim Chatten mit lokalen Modellen.**
+> **Version 1.1.0. Das Local-AI-Panel hat jetzt einen Hugging-Face-Tab: öffentliche GGUF-Repositorys durchsuchen, exakte Größen der Quantisierungen vergleichen und den VRAM-Bedarf mit KV-Cache-Schätzung prüfen. Wähle vor dem Download oder für jedes heruntergeladene Ollama-Modell ein Kontextfenster von 4K bis 4M (4.194.304 Token). CabelLocalCode bietet außerdem ein eigenständiges Windows-CLI mit derselben lokalen Modellverwaltung. Außerdem behebt dieses Release einen 404-Fehler beim Chatten mit lokalen Modellen.**
 
 ---
 
@@ -70,7 +70,7 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 - 🧠 **Nur lokale Modelle** — Ollama, LM Studio, vLLM oder jeder OpenAI-kompatible Server
 - 📚 **Modellkatalog** — integrierte Liste von Coding-Modellen mit Größen und Anforderungen: suchen, vergleichen und direkt in der App über Ollama herunterladen
 - 🤗 **Hugging Face GGUF** — öffentliche GGUF-Repositorys durchsuchen, jede Quantisierung mit exakter Größe und VRAM-Prüfung vergleichen und über Ollama herunterladen
-- 🧠 **Kontextfenster** — 4K, 8K, 16K oder 32K Kontext für einen Download oder jedes gespeicherte Ollama-Modell wählen, mit KV-Cache- und Frei-VRAM-Check
+- 🧠 **Kontextfenster** — 4K bis 4M (4.194.304 Token) Kontext für einen Download oder jedes gespeicherte Ollama-Modell in der App oder im CLI wählen, mit KV-Cache- und Frei-VRAM-Check
 - ✅ **Hardware-Prüfung** — jedes Modell zeigt, ob es **auf deinen PC passt** (CPU, RAM, VRAM)
 - 📥 **Modellstatus** — was heruntergeladen ist, was gerade geladen ist und wie stark das System belastet wird
 - 📊 **Local-AI-Panel** — aus der Seitenleiste geöffnet, mit Live-Werten zu CPU / RAM / VRAM, allen Modellen nach Status gruppiert und denselben Kompatibilitätsurteilen wie im Katalog
@@ -138,8 +138,11 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 | OS | Datei | Status |
 |---|---|---|
 | **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ Aktuelle Version |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.0.exe` | ✅ Aktuelle Version |
 | **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 Geplant |
 | **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 Geplant |
+
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` ist ein optionaler eigenständiger Konsolen-Build. Er nutzt dieselben lokalen Modelle und Einstellungen wie die Desktop-App; siehe [CLI-Befehle](#cli-befehle).
 
 > 🪟 Diese Version ist nur für Windows (x64). macOS und Linux stehen auf der [Roadmap](#roadmap).
 
@@ -208,8 +211,8 @@ Jede Zeile behält Größe, Parameterzahl, Quantisierung und das Urteil **passt 
 
 Das Panel hat zwei Tabs:
 
-- **Installiert** — die Live-Übersicht oben, mit einer **Kontext**-Auswahl für jedes heruntergeladene Ollama-Modell (4K, 8K, 16K, 32K).
-- **Hugging Face** — öffentliche GGUF-Repositorys durchsuchen, nach Downloads oder letzten Updates sortieren und ein Repository öffnen, um jede Quantisierung mit exakter Dateigröße zu sehen. Die Badges zeigen, ob Gewichte plus Kontext in den **freien VRAM**, **knappen VRAM**, CPU-RAM passen oder zu groß sind. Wähle vor dem Download ein Kontext-Preset; das Panel schätzt den KV-Cache und den Gesamtspeicher für Gewichte plus Kontext.
+- **Installiert** — die Live-Übersicht oben, mit einer **Kontext**-Auswahl für jedes heruntergeladene Ollama-Modell (4K bis 4M, 4.194.304 Token).
+- **Hugging Face** — öffentliche GGUF-Repositorys durchsuchen, nach Downloads oder letzten Updates sortieren und ein Repository öffnen, um jede Quantisierung mit exakter Dateigröße zu sehen. Die Badges zeigen, ob Gewichte plus Kontext in den **freien VRAM**, **knappen VRAM**, CPU-RAM passen oder zu groß sind. Wähle vor dem Download ein Kontext-Preset (4K bis 4M); das Panel schätzt den KV-Cache und den Gesamtspeicher für Gewichte plus Kontext.
 
 ### Empfohlene Coding-Modelle
 
@@ -224,23 +227,39 @@ Das Panel hat zwei Tabs:
 
 ---
 
-## CLI-Befehle <sup>🚧 geplant</sup>
+## CLI-Befehle
 
-> Die erste Version konzentriert sich auf die Windows-App. Das CLI ist geplant und nicht im ersten Download enthalten; die Befehle zeigen die geplante Oberfläche.
+`CabelLocalCode-CLI-1.1.0.exe` ist ein eigenständiger Windows-Konsolen-Build mit derselben lokalen Modellverwaltung wie die Desktop-App. Ohne Argumente startet die interaktive TUI; mit `models`-Befehlen steuerst du Modelle direkt. Mit `--standalone` startet ein eigener lokaler Server statt des Hintergrunddienstes.
 
 ```bash
-# Status aller Modelle (heruntergeladen, geladen, kompatibel)
-cabellocalcode models status
+# Status aller Modelle (heruntergeladen, geladen, Kontext, Kompatibilität)
+CabelLocalCode-CLI-1.1.0.exe models status
 
 # Nur aktuell geladene Modelle
-cabellocalcode models status --loaded
+CabelLocalCode-CLI-1.1.0.exe models status --loaded
 
-# Nach Namen suchen
-cabellocalcode models status --search qwen
+# Nach Namen suchen und maschinenlesbare Ausgabe
+CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
 
-# Maschinenlesbare Ausgabe
-cabellocalcode models status --json
+# Integrierter Modellkatalog
+CabelLocalCode-CLI-1.1.0.exe models catalog
+
+# Hugging-Face-GGUF-Repositorys durchsuchen und Quantisierungen auflisten
+CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
+
+# Modell herunterladen und Kontextfenster setzen (bis 4M)
+CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+
+# Kontextfenster eines installierten Modells ändern (z. B. 128K oder 4M)
+CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+
+# Aus dem Speicher entladen oder von der Festplatte löschen
+CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
 ```
+
+> 🧠 **Kontextfenster bis 4M.** Sowohl das Local-AI-Panel als auch `models context` akzeptieren exakte Tokenzahlen sowie K/M-Suffixe (`128K`, `1.5M`, `4M`) von 1 bis 4.194.304 Token. Nach einer Änderung wird das Modell entladen, damit die nächste Anfrage den neuen Wert nutzt.
 
 ---
 
@@ -300,11 +319,11 @@ Offne **Local AI** und klicke auf **Refresh**. Ist Ollama installiert, startet C
 - [x] Integrierter Modellkatalog mit Download in der App
 - [x] Windows-Installer mit Ordnerauswahl und automatischer Ollama-Einrichtung
 - [x] Hugging-Face-GGUF-Integration
-- [x] Kontext-Presets mit KV-Cache-Schätzung
+- [x] Kontext-Presets mit KV-Cache-Schätzung (4K bis 4M)
+- [x] Eigenständiges Windows-CLI mit Befehlen für lokale Modelle
 - [ ] Hooks-System zur Anpassung
 - [ ] macOS-Build
 - [ ] Linux-Build
-- [ ] CLI (`cabellocalcode models status`)
 
 ---
 

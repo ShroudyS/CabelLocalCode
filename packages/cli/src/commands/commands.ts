@@ -4,6 +4,7 @@ import { CliFlag } from "../framework/flag"
 import { Spec } from "../framework/spec"
 import { inferServerURL, parseServerURL } from "../services/service-urls"
 import { Updater } from "../services/updater"
+import { parseContextWindow } from "../util/context-window"
 
 export const PrintLogs = GlobalFlag.Setting("print-logs")({
   flag: Flag.Boolean("print-logs").pipe(
@@ -57,6 +58,13 @@ const PermissionParams = {
     Flag.withHidden,
   ),
 }
+
+const contextFlag = (description: string) =>
+  Flag.String("context").pipe(
+    Flag.withDescription(description),
+    Flag.mapTryCatch(parseContextWindow, (error) => (error instanceof Error ? error.message : String(error))),
+    Flag.optional,
+  )
 
 const LoginParams = {
   target: Argument.String("target").pipe(
@@ -347,7 +355,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       ],
     }),
     Spec.make("models", {
-      description: "List all available models",
+      description: "List and manage local models",
       globalFlags: ServerFlags,
       commands: [
         Spec.make("status", {
@@ -364,6 +372,83 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
             json: Flag.Boolean("json").pipe(
               Flag.withDescription("Print the report as JSON"),
               Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("catalog", {
+          description: "Show curated local models available to download",
+          params: {
+            search: Flag.String("search").pipe(
+              Flag.withDescription("Only show models whose name matches this text"),
+              Flag.optional,
+            ),
+            json: Flag.Boolean("json").pipe(
+              Flag.withDescription("Print the catalog as JSON"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("search", {
+          description: "Search Hugging Face for GGUF models",
+          params: {
+            query: Argument.String("query").pipe(Argument.withDescription("Text to search for")),
+            sort: Flag.Literals("sort", ["downloads", "recent"]).pipe(
+              Flag.withDescription("Sort by downloads or most recently updated"),
+              Flag.withDefault("downloads"),
+            ),
+            limit: Flag.Int("limit").pipe(
+              Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 50 }))),
+              Flag.withDescription("Maximum number of results (1-50)"),
+              Flag.withDefault(20),
+            ),
+            json: Flag.Boolean("json").pipe(
+              Flag.withDescription("Print the results as JSON"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("quants", {
+          description: "List GGUF quantizations in a Hugging Face repository",
+          params: {
+            repo: Argument.String("repo").pipe(
+              Argument.withDescription("Hugging Face repository id, for example unsloth/Qwen3-8B-GGUF"),
+            ),
+            json: Flag.Boolean("json").pipe(
+              Flag.withDescription("Print the quantizations as JSON"),
+              Flag.withDefault(false),
+            ),
+          },
+        }),
+        Spec.make("pull", {
+          description: "Download a local model through Ollama",
+          params: {
+            model: Argument.String("model").pipe(
+              Argument.withDescription("Model name or Hugging Face tag to download"),
+            ),
+            context: contextFlag("Context window to apply after the download (for example 128K or 4M)"),
+          },
+        }),
+        Spec.make("delete", {
+          description: "Delete a downloaded local model",
+          params: {
+            model: Argument.String("model").pipe(Argument.withDescription("Model name to delete")),
+          },
+        }),
+        Spec.make("unload", {
+          description: "Unload a local model from memory",
+          params: {
+            model: Argument.String("model").pipe(Argument.withDescription("Model name to unload")),
+          },
+        }),
+        Spec.make("context", {
+          description: "Set a model's context window and unload it so the next request uses it",
+          params: {
+            model: Argument.String("model").pipe(Argument.withDescription("Installed model name")),
+            context: Argument.String("context").pipe(
+              Argument.withDescription("Context window in tokens, up to 4M (for example 131072, 128K, 4M)"),
+              Argument.mapTryCatch(parseContextWindow, (error) =>
+                error instanceof Error ? error.message : String(error),
+              ),
             ),
           },
         }),

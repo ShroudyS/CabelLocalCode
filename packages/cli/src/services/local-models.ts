@@ -87,6 +87,12 @@ const OllamaPs = Schema.Struct({
   ),
 })
 
+const OllamaShow = Schema.Struct({
+  parameters: Schema.String.pipe(Schema.optional),
+  serving_context_length: Schema.Finite.pipe(Schema.optional),
+  model_info: Schema.Record(Schema.String, Schema.Unknown).pipe(Schema.optional),
+})
+
 const LmStudioModels = Schema.Struct({
   data: Schema.Array(
     Schema.Struct({
@@ -240,16 +246,18 @@ function isLoopback(value: string) {
 async function probeOllama(root: string) {
   const entries = new Map<string, Entry>()
   const tags = await getJson(`${root}/api/tags`, OllamaTags)
-  for (const model of tags?.models ?? []) {
+  const summaries = tags?.models ?? []
+  const contexts = await Promise.all(summaries.map((model) => probeOllamaContext(root, model.model)))
+  summaries.forEach((model, index) => {
     entries.set(model.model, {
       downloaded: true,
       loaded: false,
       size: model.size,
       parameters: model.details.parameter_size,
       quantization: model.details.quantization_level,
-      context: model.details.context_length,
+      context: contexts[index] ?? model.details.context_length,
     })
-  }
+  })
   const running = await getJson(`${root}/api/ps`, OllamaPs)
   for (const model of running?.models ?? []) {
     const current = entries.get(model.model)
@@ -265,6 +273,30 @@ async function probeOllama(root: string) {
     })
   }
   return entries
+}
+
+async function probeOllamaContext(root: string, model: string) {
+  const response = await fetch(`${root}/api/show`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model }),
+    signal: AbortSignal.timeout(timeout),
+  }).catch(() => undefined)
+  if (response === undefined || !response.ok) return undefined
+  const body = await response.json().catch(() => undefined)
+  const show = Option.getOrUndefined(Schema.decodeUnknownOption(OllamaShow)(body))
+  if (show === undefined) return undefined
+  const configured = show.parameters
+    ?.split(/\r?\n/)
+    .map((line) => /^\s*num_ctx\s+(\S+)\s*$/.exec(line)?.[1])
+    .map((value) => (value === undefined ? undefined : Number(value)))
+    .find((value) => value !== undefined && Number.isSafeInteger(value) && value > 0)
+  if (configured !== undefined) return configured
+  if (show.serving_context_length !== undefined && show.serving_context_length > 0)
+    return show.serving_context_length
+  return Object.entries(show.model_info ?? {}).flatMap(([key, value]) =>
+    key.endsWith(".context_length") && typeof value === "number" && value > 0 ? [value] : [],
+  )[0]
 }
 
 async function probeLmStudio(root: string) {

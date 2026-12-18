@@ -32,7 +32,22 @@ export type HuggingFaceSort = "downloads" | "recent"
 
 export type LocalTab = "installed" | "huggingface"
 
-export const CONTEXT_PRESETS = [4096, 8192, 16384, 32768] as const
+/** Largest context window the panel offers and the server accepts from the CLI. */
+export const MAX_CONTEXT = 4_194_304
+
+export const CONTEXT_PRESETS = [
+  4096,
+  8192,
+  16384,
+  32768,
+  65536,
+  131072,
+  262144,
+  524288,
+  1048576,
+  2097152,
+  MAX_CONTEXT,
+] as const
 
 export type Group = { key: "new" | "loaded" | "ready" | "available"; models: ReadonlyArray<Model> }
 

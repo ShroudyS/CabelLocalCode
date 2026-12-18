@@ -757,9 +757,10 @@ async function ollamaContext(root: string, model: string): Promise<number | unde
   if (show === undefined) return undefined
   const configured = show.parameters
     ?.split(/\r?\n/)
-    .map((line) => /^\s*num_ctx\s+(\d+)\s*$/.exec(line)?.[1])
-    .find((value) => value !== undefined)
-  if (configured !== undefined) return Number(configured)
+    .map((line) => /^\s*num_ctx\s+(\S+)\s*$/.exec(line)?.[1])
+    .map((value) => (value === undefined ? undefined : Number(value)))
+    .find((value) => value !== undefined && Number.isSafeInteger(value) && value > 0)
+  if (configured !== undefined) return configured
   if (show.serving_context_length !== undefined && show.serving_context_length > 0)
     return show.serving_context_length
   return Object.entries(show.model_info ?? {}).flatMap(([key, value]) =>

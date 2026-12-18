@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode。** 两个名字指的是同一个应用。
 
-> **版本 1.1.0。Local AI 面板新增 Hugging Face 标签页，可浏览公开的 GGUF 仓库、比较各量化的精确大小，并结合 KV 缓存估算检查显存占用。下载前或对任何已下载的 Ollama 模型，都可以选择 4K、8K、16K 或 32K 上下文窗口。此版本还修复了与本地模型对话时的 404 错误。**
+> **版本 1.1.0。Local AI 面板新增 Hugging Face 标签页，可浏览公开的 GGUF 仓库、比较各量化的精确大小，并结合 KV 缓存估算检查显存占用。下载前或对任何已下载的 Ollama 模型，都可以选择 4K 至 4M（4,194,304 个 token）的上下文窗口。CabelLocalCode 还提供独立的 Windows CLI，具备相同的本地模型管理能力。此版本还修复了与本地模型对话时的 404 错误。**
 
 ---
 
@@ -70,7 +70,7 @@
 - 🧠 **仅本地模型** — Ollama、LM Studio、vLLM 或任何兼容 OpenAI 的服务器
 - 📚 **模型目录** — 内置编程模型列表，含大小与需求：可搜索、比较，并通过 Ollama 直接在应用内下载
 - 🤗 **Hugging Face GGUF** — 搜索公开的 GGUF 仓库，比较每个量化的精确大小和显存适配，并通过 Ollama 下载
-- 🧠 **上下文窗口控制** — 为下载或已保存的 Ollama 模型选择 4K、8K、16K 或 32K 上下文，并估算 KV 缓存与可用显存
+- 🧠 **上下文窗口控制** — 可在应用或 CLI 中为下载或已保存的 Ollama 模型选择 4K 至 4M（4,194,304 个 token）上下文，并估算 KV 缓存与可用显存
 - ✅ **硬件检查** — 每个模型都会显示是否**适合你的电脑**（CPU、内存、显存）
 - 📥 **模型状态** — 已下载、当前已加载，以及对系统的负载
 - 📊 **Local AI 面板** — 从侧边栏打开，实时显示 CPU / 内存 / 显存压力，按状态分组的所有模型，并给出与目录相同的兼容性结论
@@ -138,10 +138,13 @@
 | 系统 | 文件 | 状态 |
 |---|---|---|
 | **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ 当前版本 |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.0.exe` | ✅ 当前版本 |
 | **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 计划中 |
 | **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 计划中 |
 
 > 🪟 本版本仅支持 Windows（x64）。macOS 和 Linux 见[路线图](#路线图)。
+
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` 是可选的独立控制台版本。它与桌面应用共享本地模型和设置；详见 [CLI 命令](#cli-命令)。
 
 > 🛡️ **暂未签名。** SmartScreen 可能提示“Windows 已保护你的电脑”。选择 **更多信息 → 仍要运行** — 构建来自本仓库。
 
@@ -208,8 +211,8 @@
 
 面板有两个标签页：
 
-- **已安装** — 上方的实时概览，每个已下载的 Ollama 模型都有**上下文**选择器（4K、8K、16K、32K）。
-- **Hugging Face** — 搜索公开的 GGUF 仓库，可按下载量或最近更新排序；打开仓库可查看每个量化的精确文件大小。标记会显示权重加上下文是否能放入**可用显存**、**显存紧张**、CPU 内存，或过大。下载前先选择上下文预设，面板会估算 KV 缓存以及权重加上下文所需的总内存。
+- **已安装** — 上方的实时概览，每个已下载的 Ollama 模型都有**上下文**选择器（4K 至 4M，4,194,304 个 token）。
+- **Hugging Face** — 搜索公开的 GGUF 仓库，可按下载量或最近更新排序；打开仓库可查看每个量化的精确文件大小。标记会显示权重加上下文是否能放入**可用显存**、**显存紧张**、CPU 内存，或过大。下载前先选择上下文预设（4K 至 4M），面板会估算 KV 缓存以及权重加上下文所需的总内存。
 
 > 🔄 **模型列表为空？** 启动 Ollama，然后重新打开 **Local AI**。如果目录仍为空，请重启 CabelLocalCode — 启动时会重新询问提供商。
 
@@ -226,23 +229,39 @@
 
 ---
 
-## CLI 命令 <sup>🚧 计划中</sup>
+## CLI 命令
 
-> 首个版本专注于 Windows 桌面应用。CLI 已列入计划，不包含在初始下载中；以下命令展示未来的接口。
+`CabelLocalCode-CLI-1.1.0.exe` 是独立的 Windows 控制台版本，具备与桌面应用相同的本地模型管理能力。不带参数运行会启动交互式 TUI；也可以直接传入 `models` 命令。使用 `--standalone` 会启动私有本地服务器，而不是使用后台服务。
 
 ```bash
-# 所有模型的状态（已下载、已加载、兼容性）
-cabellocalcode models status
+# 所有模型的状态（已下载、已加载、上下文、兼容性）
+CabelLocalCode-CLI-1.1.0.exe models status
 
 # 仅当前已加载的模型
-cabellocalcode models status --loaded
+CabelLocalCode-CLI-1.1.0.exe models status --loaded
 
-# 按名称搜索
-cabellocalcode models status --search qwen
+# 按名称搜索并输出机器可读结果
+CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
 
-# 机器可读输出
-cabellocalcode models status --json
+# 内置模型目录
+CabelLocalCode-CLI-1.1.0.exe models catalog
+
+# 搜索 Hugging Face GGUF 仓库并列出量化版本
+CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
+
+# 下载模型并设置上下文窗口（最高 4M）
+CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+
+# 修改已安装模型的上下文窗口（例如 128K 或 4M）
+CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+
+# 从内存卸载或从磁盘删除
+CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
 ```
+
+> 🧠 **上下文最高 4M。** Local AI 面板和 `models context` 都接受精确 token 数以及 K/M 后缀（`128K`、`1.5M`、`4M`），范围为 1 至 4,194,304 个 token。修改上下文后会卸载模型，使下一次请求使用新值。
 
 ---
 
@@ -302,11 +321,11 @@ Windows 安装程序可以自动下载并配置。如果失败（例如没有网
 - [x] 内置模型目录与应用内下载
 - [x] 支持选择目录并自动安装 Ollama 的 Windows 安装程序
 - [x] Hugging Face GGUF 集成
-- [x] 带 KV 缓存估算的上下文预设
+- [x] 带 KV 缓存估算的上下文预设（4K 至 4M）
+- [x] 带本地模型命令的独立 Windows CLI
 - [ ] 用于自定义的 Hooks 系统
 - [ ] macOS 版本
 - [ ] Linux 版本
-- [ ] CLI（`cabellocalcode models status`）
 
 ---
 

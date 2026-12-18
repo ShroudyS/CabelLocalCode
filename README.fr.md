@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Les deux noms désignent la même application.
 
-> **Version 1.1.0. Le panneau Local AI ajoute un onglet Hugging Face pour parcourir les dépôts GGUF publics, comparer la taille exacte de chaque quantification et vérifier l'adaptation à la VRAM avec une estimation du KV-cache. Choisissez une fenêtre de contexte de 4K, 8K, 16K ou 32K avant le téléchargement ou pour tout modèle Ollama téléchargé. Cette version corrige aussi une erreur 404 lors du chat avec des modèles locaux.**
+> **Version 1.1.0. Le panneau Local AI ajoute un onglet Hugging Face pour parcourir les dépôts GGUF publics, comparer la taille exacte de chaque quantification et vérifier l'adaptation à la VRAM avec une estimation du KV-cache. Choisissez une fenêtre de contexte de 4K jusqu'à 4M (4 194 304 tokens) avant le téléchargement ou pour tout modèle Ollama téléchargé. CabelLocalCode inclut aussi un CLI Windows autonome avec la même gestion des modèles locaux. Cette version corrige aussi une erreur 404 lors du chat avec des modèles locaux.**
 
 ---
 
@@ -70,7 +70,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 - 🧠 **Modèles locaux uniquement** — Ollama, LM Studio, vLLM ou tout serveur compatible OpenAI
 - 📚 **Catalogue de modèles** — liste intégrée de modèles de code avec tailles et besoins : rechercher, comparer et télécharger depuis l'application via Ollama
 - 🤗 **Hugging Face GGUF** — parcourez les dépôts GGUF publics, comparez chaque quantification avec sa taille exacte et son adaptation à la VRAM, puis téléchargez-la via Ollama
-- 🧠 **Fenêtre de contexte** — choisissez un contexte de 4K, 8K, 16K ou 32K pour un téléchargement ou tout modèle Ollama enregistré, avec vérification du KV-cache et de la VRAM libre
+- 🧠 **Fenêtre de contexte** — choisissez un contexte de 4K jusqu'à 4M (4 194 304 tokens) pour un téléchargement ou tout modèle Ollama enregistré, dans l'app ou le CLI, avec vérification du KV-cache et de la VRAM libre
 - ✅ **Vérification matérielle** — chaque modèle indique s'il **tient sur votre PC** (CPU, RAM, VRAM)
 - 📥 **États des modèles** — ce qui est téléchargé, ce qui est chargé et la charge produite
 - 📊 **Panneau Local AI** — ouvert depuis la barre latérale, avec CPU / RAM / VRAM en direct, tous les modèles groupés par état et les mêmes verdicts que le catalogue
@@ -137,6 +137,8 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 > 🛡️ **Pas encore signé.** SmartScreen peut afficher « Windows a protégé votre PC ». Choisissez **Informations complémentaires → Exécuter quand même** : la compilation vient de ce dépôt.
 
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` est une compilation console autonome optionnelle. Elle partage les modèles locaux et les réglages avec l'application de bureau ; voir [Commandes CLI](#commandes-cli).
+
 <div align="center">
 
 | Installateur |
@@ -164,7 +166,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 ### Onglet Hugging Face
 
-Dans le panneau Local AI, l'onglet **Hugging Face** recherche les dépôts GGUF publics, trie par téléchargements ou mises à jour récentes et ouvre chaque dépôt pour voir chaque quantification avec sa taille exacte. Les badges indiquent si les poids et le contexte tiennent dans la **VRAM libre**, une **VRAM juste**, la RAM du CPU, ou sont trop volumineux. Choisissez le préréglage de contexte (4K, 8K, 16K ou 32K) avant de télécharger ; l'application estime le KV-cache et la mémoire totale. Dans **Installed**, vous pouvez changer le contexte de tout modèle Ollama téléchargé.
+Dans le panneau Local AI, l'onglet **Hugging Face** recherche les dépôts GGUF publics, trie par téléchargements ou mises à jour récentes et ouvre chaque dépôt pour voir chaque quantification avec sa taille exacte. Les badges indiquent si les poids et le contexte tiennent dans la **VRAM libre**, une **VRAM juste**, la RAM du CPU, ou sont trop volumineux. Choisissez le préréglage de contexte (4K jusqu'à 4M) avant de télécharger ; l'application estime le KV-cache et la mémoire totale. Dans **Installed**, vous pouvez changer le contexte de tout modèle Ollama téléchargé.
 
 ### Modèles recommandés
 
@@ -176,6 +178,42 @@ Dans le panneau Local AI, l'onglet **Hugging Face** recherche les dépôts GGUF 
 | `qwen3:8b` | ~5,2 Go | 8 Go | raisonnement général |
 | `deepseek-coder:6.7b` | ~3,8 Go | 8 Go | programmation solide |
 | `qwen2.5-coder:14b` | ~9 Go | 12 Go | programmation exigeante |
+
+---
+
+## Commandes CLI
+
+`CabelLocalCode-CLI-1.1.0.exe` est une compilation console autonome pour Windows avec la même gestion des modèles locaux que l'application de bureau. Lancez-la sans argument pour la TUI interactive, ou passez des commandes `models`. Avec `--standalone`, elle démarre un serveur local privé au lieu du service en arrière-plan.
+
+```bash
+# État de tous les modèles (téléchargés, chargés, contexte, compatibilité)
+CabelLocalCode-CLI-1.1.0.exe models status
+
+# Modèles chargés en ce moment
+CabelLocalCode-CLI-1.1.0.exe models status --loaded
+
+# Rechercher par nom ou sortie lisible par machine
+CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
+
+# Catalogue de modèles intégré
+CabelLocalCode-CLI-1.1.0.exe models catalog
+
+# Rechercher des dépôts GGUF Hugging Face et lister les quantifications
+CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
+
+# Télécharger un modèle et définir son contexte (jusqu'à 4M)
+CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+
+# Changer le contexte d'un modèle installé (par exemple 128K ou 4M)
+CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+
+# Décharger de la mémoire ou supprimer du disque
+CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
+```
+
+> 🧠 **Contexte jusqu'à 4M.** Le panneau Local AI et `models context` acceptent des nombres exacts de tokens et les suffixes K/M (`128K`, `1.5M`, `4M`) de 1 à 4 194 304 tokens. Changer le contexte décharge le modèle pour que la requête suivante utilise la nouvelle valeur.
 
 ---
 
@@ -229,11 +267,11 @@ Ouvrez **Local AI** et cliquez sur **Refresh**. Si Ollama est installe, CLC le d
 - [x] Catalogue intégré avec téléchargement dans l'app
 - [x] Installateur Windows avec choix du dossier et Ollama automatique
 - [x] Intégration Hugging Face GGUF
-- [x] Préréglages de contexte avec estimation du KV-cache
+- [x] Préréglages de contexte avec estimation du KV-cache (4K jusqu'à 4M)
+- [x] CLI Windows autonome avec commandes pour les modèles locaux
 - [ ] Système de hooks
 - [ ] Version macOS
 - [ ] Version Linux
-- [ ] CLI (`cabellocalcode models status`)
 
 ---
 

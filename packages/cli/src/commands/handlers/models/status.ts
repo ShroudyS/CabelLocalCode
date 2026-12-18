@@ -9,6 +9,7 @@ import { Runtime } from "../../../framework/runtime"
 import { ServerConnection } from "../../../services/server-connection"
 import { waitForPlugins } from "../../../services/plugin-startup"
 import { LocalModels } from "../../../services/local-models"
+import { formatContext } from "../../../util/context-window"
 
 const Seen = Schema.fromJsonString(Schema.Array(Schema.String))
 
@@ -76,10 +77,11 @@ function render(hardware: LocalModels.Hardware, models: ReadonlyArray<LocalModel
     model.state,
     model.size === undefined ? "-" : formatBytes(model.size),
     details(model),
+    model.context === undefined ? "-" : formatContext(model.context),
     memory(model),
     fit(model.fit),
   ])
-  const headers = ["", "MODEL", "STATE", "SIZE", "DETAILS", "MEMORY", "FIT"]
+  const headers = ["", "MODEL", "STATE", "SIZE", "DETAILS", "CONTEXT", "MEMORY", "FIT"]
   const widths = headers.map((header, index) =>
     Math.max(header.length, ...rows.map((row) => row[index]!.length)),
   )
