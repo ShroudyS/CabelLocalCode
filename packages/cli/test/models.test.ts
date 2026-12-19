@@ -30,6 +30,7 @@ describe("local model command output", () => {
   test("shows catalog entries, install state and download progress", () => {
     const output = renderCatalog({
       supported: true,
+      starting: false,
       entries: [
         {
           id: "qwen2.5-coder:7b",
@@ -49,8 +50,12 @@ describe("local model command output", () => {
     expect(output).toContain("GPU")
     expect(output).not.toContain("Ollama is not running")
 
-    const unsupported = renderCatalog({ supported: false, entries: [], downloads: [] })
+    const unsupported = renderCatalog({ supported: false, starting: false, entries: [], downloads: [] })
     expect(unsupported).toContain("Ollama is not running")
+
+    const starting = renderCatalog({ supported: false, starting: true, entries: [], downloads: [] })
+    expect(starting).toContain("Starting Ollama...")
+    expect(starting).not.toContain("Ollama is not running")
   })
 
   test("renders download status and progress", () => {

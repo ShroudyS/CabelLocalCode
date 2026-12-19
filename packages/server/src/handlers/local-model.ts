@@ -4,6 +4,7 @@ import {
   detectHardware,
   ensureOllama,
   inspect,
+  ollamaReady,
   ollamaRoot,
   pull,
   removeModel,
@@ -64,12 +65,16 @@ export const LocalModelHandler = HttpApiBuilder.group(Api, "server.experimental.
           const models = yield* Model.Service
           const availableProviders = yield* providers.available()
           const root = ollamaRoot(availableProviders)
-          // The panel refreshes through this route, so the same click brings a stopped runtime back.
-          const running = root === undefined ? false : yield* Effect.promise(() => ensureOllama(root))
+          // Probe without waiting for a cold launch: the panel shows the starting state and polls while it comes up.
+          const state =
+            root === undefined
+              ? { running: false, starting: false }
+              : yield* Effect.promise(() => ollamaReady(root))
           const availableModels = yield* models.available()
 
           return {
-            supported: running,
+            supported: state.running,
+            starting: state.starting,
             entries: catalog(
               detectHardware(),
               new Set(availableModels.map((model) => model.id)),
@@ -83,7 +88,9 @@ export const LocalModelHandler = HttpApiBuilder.group(Api, "server.experimental.
         Effect.fnUntraced(function* (request) {
           const providers = yield* Provider.Service
           const root = ollamaRoot(yield* providers.available())
-          if (root === undefined) return { started: false }
+          if (root === undefined) {
+            return { started: false, error: "No Ollama runtime is configured for this location." }
+          }
 
           const model = request.payload.model
           const context = request.payload.context
@@ -91,15 +98,23 @@ export const LocalModelHandler = HttpApiBuilder.group(Api, "server.experimental.
           if (running !== undefined && !running.done) return { started: true }
 
           downloads.set(model, { model, status: "starting", completed: 0, total: 0, done: false })
-          void pull(root, model, (progress) => {
-            downloads.set(model, { model, ...progress, done: false })
-          })
-            .then(async () => {
-              if (context !== undefined) await setContext(root, model, context)
+          void (async () => {
+            try {
+              if (!(await ensureOllama(root))) {
+                throw new Error("Ollama is not available. Install it or start it, then try again.")
+              }
+              await pull(root, model, (progress) => {
+                downloads.set(model, { model, ...progress, done: false })
+              })
+              if (context !== undefined) {
+                // The model is already downloaded; a failed context update must not report the pull as failed.
+                await setContext(root, model, context).catch((error: unknown) => {
+                  console.error(`Could not set context on ${model}`, error)
+                })
+              }
               const total = downloads.get(model)?.total ?? 0
               downloads.set(model, { model, status: "success", completed: total, total, done: true })
-            })
-            .catch((error: unknown) => {
+            } catch (error: unknown) {
               const current = downloads.get(model)
               downloads.set(model, {
                 model,
@@ -109,7 +124,8 @@ export const LocalModelHandler = HttpApiBuilder.group(Api, "server.experimental.
                 done: true,
                 error: error instanceof Error ? error.message : String(error),
               })
-            })
+            }
+          })()
 
           return { started: true }
         }),

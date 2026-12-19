@@ -32,7 +32,11 @@ export default Runtime.handler(Commands.commands.models.commands.catalog, (input
 export function renderCatalog(catalog: LocalModelCatalog) {
   const lines: string[] = []
   if (!catalog.supported) {
-    lines.push("Ollama is not running. Start or install Ollama to download models.")
+    lines.push(
+      catalog.starting
+        ? "Starting Ollama..."
+        : "Ollama is not running. Start or install Ollama to download models.",
+    )
   }
   if (catalog.entries.length > 0) {
     if (lines.length > 0) lines.push("")

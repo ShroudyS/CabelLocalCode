@@ -813,7 +813,10 @@ export async function pull(root: string, model: string, onProgress: (progress: P
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ model, stream: true }),
   })
-  if (!response.ok || response.body === null) throw new Error(`Ollama answered ${response.status}`)
+  if (!response.ok || response.body === null) {
+    const detail = response.body === null ? "" : (await response.text().catch(() => "")).trim()
+    throw new Error(detail ? `Ollama answered ${response.status}: ${detail}` : `Ollama answered ${response.status}`)
+  }
 
   const layers = new Map<string, { total: number; completed: number }>()
   let last = { completed: 0, total: 0 }
@@ -895,7 +898,8 @@ export async function setContext(root: string, model: string, context: number) {
   await unloadModel(root, model).catch(() => undefined)
 }
 
-const startTimeout = 20_000
+const startTimeout = 15_000
+const startCooldown = 5_000
 const startProbe = 1_000
 const startPoll = 500
 
@@ -903,25 +907,47 @@ let starting: Promise<boolean> | undefined
 let attempted = 0
 
 /**
+ * Non-blocking check for the catalog: a running runtime answers at once; otherwise an installed Ollama is
+ * started in the background so the panel can render a starting state while it comes up.
+ */
+export async function ollamaReady(root: string): Promise<{ running: boolean; starting: boolean }> {
+  if (await answering(root)) return { running: true, starting: false }
+  const started = wakeOllama(root)
+  return { running: false, starting: started || ollamaStarting(root) }
+}
+
+/** True while this process is waiting for an Ollama it just launched to answer. */
+export function ollamaStarting(root: string): boolean {
+  return starting !== undefined && root === rootURL(undefined, process.env.OLLAMA_HOST, 11434)
+}
+
+/**
  * Brings a stopped Ollama back so the panel's refresh also revives the runtime. A running runtime answers first,
  * and a start already in flight is shared. Only the default endpoint is started: that is where the runtime listens.
  */
 export async function ensureOllama(root: string): Promise<boolean> {
   if (await answering(root)) return true
-  if (root !== rootURL(undefined, process.env.OLLAMA_HOST, 11434)) return false
   if (starting !== undefined) return starting
-  if (Date.now() - attempted < startTimeout) return false
+  if (!wakeOllama(root)) return false
+  return starting ?? false
+}
+
+/** Launches Ollama once per cooldown and returns whether a start is now in flight. */
+function wakeOllama(root: string): boolean {
+  if (root !== rootURL(undefined, process.env.OLLAMA_HOST, 11434)) return false
+  if (starting !== undefined) return true
+  if (Date.now() - attempted < startCooldown) return false
   const launch = ollamaLaunch()
   if (launch === undefined) return false
 
   attempted = Date.now()
   startOllama(launch.binary)
-  starting = waitForRuntime(root)
-  try {
-    return await starting
-  } finally {
-    starting = undefined
-  }
+  const current = waitForRuntime(root)
+  starting = current
+  void current.then(() => {
+    if (starting === current) starting = undefined
+  })
+  return true
 }
 
 async function waitForRuntime(root: string) {

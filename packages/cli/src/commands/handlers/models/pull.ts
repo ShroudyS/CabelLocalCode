@@ -16,7 +16,7 @@ const handler = Effect.fn("cli.models.pull")(function* (
     client.experimental.local.pull({ location, model: input.model, context }, { signal }),
   )
   if (!started.started) {
-    return yield* Effect.fail(new Error("Cannot start download: Ollama is not available."))
+    return yield* Effect.fail(new Error(started.error ?? "Cannot start download: Ollama is not available."))
   }
   process.stdout.write(`Downloading ${input.model}` + EOL)
 

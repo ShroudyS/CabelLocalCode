@@ -54,7 +54,7 @@ export const LocalModelGroup = HttpApiGroup.make("server.experimental.local")
           identifier: "experimental.local.catalog",
           summary: "List downloadable local models",
           description:
-            "List the curated models the app can download through Ollama, whether each is already installed and how it fits the machine, together with the pulls in flight. Experimental: may change without compatibility guarantees.",
+            "List the curated models the app can download through Ollama, whether each is already installed and how it fits the machine, together with the pulls in flight and whether a stopped runtime is starting. Experimental: may change without compatibility guarantees.",
           transform: (operation) => ({ ...operation, tags: ["experimental"] }),
         }),
       ),
@@ -71,7 +71,7 @@ export const LocalModelGroup = HttpApiGroup.make("server.experimental.local")
           identifier: "experimental.local.pull",
           summary: "Download a local model",
           description:
-            "Start downloading a model through Ollama. Returns at once; read the catalog for progress. Experimental: may change without compatibility guarantees.",
+            "Start downloading a model through Ollama, launching the runtime first when it is installed but stopped. Returns at once; read the catalog for progress and errors. Experimental: may change without compatibility guarantees.",
           transform: (operation) => ({ ...operation, tags: ["experimental"] }),
         }),
       ),

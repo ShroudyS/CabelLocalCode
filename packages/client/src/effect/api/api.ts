@@ -1582,6 +1582,7 @@ export type ExperimentalLocalCatalogInput = {
 }
 export type ExperimentalLocalCatalogOutput = {
   readonly supported: boolean
+  readonly starting: boolean
   readonly entries: ReadonlyArray<{
     readonly id: string
     readonly name: string
@@ -1610,7 +1611,7 @@ export type ExperimentalLocalPullInput = {
   readonly model: string
   readonly context?: number | undefined
 }
-export type ExperimentalLocalPullOutput = { readonly started: boolean }
+export type ExperimentalLocalPullOutput = { readonly started: boolean; readonly error?: string | undefined }
 export type ExperimentalLocalPullOperation<E = never> = (
   input: ExperimentalLocalPullInput,
 ) => Effect.Effect<ExperimentalLocalPullOutput, E>

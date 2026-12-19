@@ -256,7 +256,7 @@ export type LocalModelDownload = {
   error?: string
 }
 
-export type LocalModelPullResult = { started: boolean }
+export type LocalModelPullResult = { started: boolean; error?: string }
 
 export type LocalModelActionResult = { done: boolean }
 
@@ -2626,6 +2626,7 @@ export type SessionMessageToolStateError1 = {
 
 export type LocalModelCatalog = {
   supported: boolean
+  starting: boolean
   entries: Array<LocalModelCatalogEntry>
   downloads: Array<LocalModelDownload>
 }

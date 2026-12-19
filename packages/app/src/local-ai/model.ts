@@ -87,9 +87,9 @@ export function createLocalAIController() {
     queryKey: [sdk.scope, "local-ai", "catalog"],
     queryFn: ({ signal }) => sdk.api.experimental.local.catalog(undefined, { signal }),
     enabled: sdk.connection.status() === "connected",
-    // Poll only while a pull is running; Ollama reports progress through this endpoint.
+    // Poll while a pull is running or while a stopped Ollama is being launched; both report through this endpoint.
     refetchInterval: (query: { state: { data?: LocalModelCatalog } }) =>
-      query.state.data?.downloads.some((download) => !download.done) ? 1_000 : false,
+      query.state.data?.starting || query.state.data?.downloads.some((download) => !download.done) ? 1_000 : false,
   }))
 
   const huggingFaceSearch = useQuery(() => ({
@@ -138,7 +138,15 @@ export function createLocalAIController() {
   const download = useMutation(() => ({
     mutationFn: (input: { model: string; context?: number }) => sdk.api.experimental.local.pull(input),
     onSuccess: (result) => {
-      if (!result.started) return
+      if (!result.started) {
+        showToast({
+          variant: "error",
+          title: language.t("localAI.failed"),
+          description: result.error ?? language.t("localAI.action.failed"),
+        })
+
+        return
+      }
       void cache.invalidateQueries({ queryKey: [sdk.scope, "local-ai", "catalog"] })
     },
     onError: (error) => {
@@ -223,6 +231,14 @@ export function createLocalAIController() {
 
     done.forEach((download) => finished.add(download.model))
     refresh()
+  })
+
+  // Once a launched runtime answers, refresh the report so the runtime list and installed states catch up.
+  let starting = false
+  createEffect(() => {
+    const current = catalog.data?.starting === true
+    if (starting && !current && catalog.data?.supported) refresh()
+    starting = current
   })
 
   const groups = createMemo<Group[]>(() =>

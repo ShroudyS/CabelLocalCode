@@ -105,6 +105,8 @@ export interface Catalog extends Schema.Schema.Type<typeof Catalog> {}
 export const Catalog = Schema.Struct({
   /** True when an Ollama runtime is reachable, so the panel can offer downloads. */
   supported: Schema.Boolean,
+  /** True while an installed Ollama that was not answering is being launched. */
+  starting: Schema.Boolean,
   entries: Schema.Array(CatalogEntry),
   downloads: Schema.Array(Download),
 }).annotate({ identifier: "LocalModel.Catalog" })
@@ -119,6 +121,8 @@ export const PullInput = Schema.Struct({
 export interface PullResult extends Schema.Schema.Type<typeof PullResult> {}
 export const PullResult = Schema.Struct({
   started: Schema.Boolean,
+  /** Why the pull could not be started, when `started` is false. */
+  error: Schema.String.pipe(optional),
 }).annotate({ identifier: "LocalModel.PullResult" })
 
 /** A model the panel acts on: it deletes it from disk or unloads it from memory. */

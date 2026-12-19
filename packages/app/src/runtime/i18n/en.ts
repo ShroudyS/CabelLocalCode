@@ -22,6 +22,7 @@ export const dict = {
   "localAI.hardware.loaded": "Loaded models use {{size}}",
   "localAI.runtimes.title": "Local servers",
   "localAI.runtime.running": "Running",
+  "localAI.runtime.starting": "Starting…",
   "localAI.runtime.stopped": "Stopped",
   "localAI.runtime.edit": "Change address",
   "localAI.runtime.ollama": "Ollama",

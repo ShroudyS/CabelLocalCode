@@ -343,7 +343,13 @@ const Runtimes: Component<{
                 {language.t(`localAI.runtime.${runtime.kind}`)}
               </span>
               <span class="shrink-0 text-[12px] leading-4 text-v2-text-text-muted">
-                {language.t(runtime.online ? "localAI.runtime.running" : "localAI.runtime.stopped")}
+                {language.t(
+                  runtime.online
+                    ? "localAI.runtime.running"
+                    : runtime.kind === "ollama" && props.controller.catalog.data?.starting
+                      ? "localAI.runtime.starting"
+                      : "localAI.runtime.stopped",
+                )}
               </span>
               <div class="flex-1" />
               <span
@@ -422,7 +428,13 @@ const Catalog: Component<{ controller: ReturnType<typeof createLocalAIController
   return (
     <Show when={props.controller.catalog.data}>
       {(catalog) => (
-        <Show when={!catalog().supported || props.controller.filteredCatalog().length > 0}>
+        <Show
+          when={
+            !catalog().supported ||
+            catalog().starting ||
+            props.controller.filteredCatalog().length > 0
+          }
+        >
           <section class="flex flex-col gap-1">
             <h2 class="flex h-6 items-center gap-1.5 px-1.5 text-[12px] leading-4 font-medium tracking-[-0.04px] text-v2-text-text-muted">
               {language.t("localAI.catalog.title")}
@@ -430,8 +442,14 @@ const Catalog: Component<{ controller: ReturnType<typeof createLocalAIController
                 <span class="text-v2-text-text-faint">{props.controller.filteredCatalog().length}</span>
               </Show>
             </h2>
+            <Show when={catalog().starting}>
+              <div class="flex items-center gap-2 px-1.5 py-1 text-[12px] leading-4 text-v2-text-text-muted">
+                <Loader />
+                {language.t("localAI.runtime.starting")}
+              </div>
+            </Show>
             <Show
-              when={catalog().supported}
+              when={catalog().supported || catalog().starting}
               fallback={
                 <p class="px-1.5 text-[12px] leading-4 text-v2-text-text-faint">
                   {language.t("localAI.catalog.unsupported")}
