@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Los dos nombres son la misma aplicación.
 
-> **Versión 1.1.0. El panel Local AI añade una pestaña Hugging Face para explorar repositorios GGUF públicos, comparar tamaños exactos de cuantización y comprobar el ajuste a la VRAM con una estimación del KV-cache. Elige una ventana de contexto de 4K hasta 4M (4 194 304 tokens) antes de descargar o para cualquier modelo Ollama descargado. CabelLocalCode también incluye un CLI independiente para Windows con la misma gestión de modelos locales. Esta versión también corrige un error 404 al chatear con modelos locales.**
+> **Versión 1.1.0. El panel Local AI añade una pestaña Hugging Face para explorar repositorios GGUF públicos, comparar tamaños exactos de cuantización y comprobar el ajuste a la VRAM con una estimación del KV-cache. Elige una ventana de contexto de 4K hasta 4M (4 194 304 tokens) antes de descargar o para cualquier modelo Ollama descargado. CabelLocalCode también incluye un CLI independiente para Windows con la misma gestión de modelos locales, documentado en una [guía de uso del CLI](CLI.md). Esta versión también corrige un error 404 al chatear con modelos locales, muestra cuándo Ollama se está iniciando y el progreso de las descargas en directo en lugar de parecer roto, y traduce todos los textos del panel Local AI a todos los idiomas de la app. El instalador de Windows ahora descarga e instala Ollama automáticamente siempre que falta, incluidas las instalaciones silenciosas y las actualizaciones.**
 
 ---
 
@@ -132,12 +132,12 @@ Los modelos se ejecutan en tu propio equipo y la app les da una gran interfaz. T
 ## Instalación
 
 1. Ejecuta `CabelLocalCode-Setup-1.1.0.exe`.
-2. Elige la carpeta de instalación y decide si el instalador debe configurar **Ollama** o usar una **carpeta de Ollama existente**.
-3. Abre la app, entra en el **panel Local AI** y descarga un modelo desde el catálogo.
+2. Elige la carpeta de instalación y decide si el instalador debe configurar **Ollama** automáticamente o usar una **carpeta de Ollama existente** (las copias ya instaladas se detectan automáticamente).
+3. Abre la app, entra en el **panel Local AI** y descarga un modelo desde el catálogo; el panel muestra el inicio de Ollama y el progreso en directo.
 
 > 🛡️ **Aún sin firmar.** SmartScreen puede mostrar «Windows protegió tu PC». Elige **Más información → Ejecutar de todas formas**: la compilación sale de este repositorio.
 
-> 💻 `CabelLocalCode-CLI-1.1.0.exe` es una compilación de consola independiente opcional. Comparte los modelos locales y la configuración con la app de escritorio; consulta [Comandos CLI](#comandos-cli).
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` es una compilación de consola independiente opcional. Comparte los modelos locales y la configuración con la app de escritorio; consulta la [guía de uso del CLI](CLI.md) y el resumen rápido en [Comandos CLI](#comandos-cli).
 
 <div align="center">
 
@@ -148,7 +148,7 @@ Los modelos se ejecutan en tu propio equipo y la app les da una gran interfaz. T
 
 </div>
 
-> 🧠 **¿Por qué Ollama?** Es el motor local que guarda y ejecuta los modelos. El instalador lo descarga de [ollama.com](https://ollama.com) solo si falta. Sin internet, la instalación termina igual: instala Ollama después y CLC lo encontrará al siguiente inicio.
+> 🧠 **¿Por qué Ollama?** Es el motor local que guarda y ejecuta los modelos. El instalador lo descarga de [ollama.com](https://ollama.com) y lo instala automáticamente siempre que falta —incluidas instalaciones silenciosas/desatendidas y actualizaciones—, reutiliza una instalación existente e inicia el servidor de Ollama en segundo plano para que el primer arranque esté listo. Sin internet, la instalación termina igual: instala Ollama después y CLC lo encontrará al siguiente inicio.
 
 ---
 
@@ -168,6 +168,8 @@ Los modelos se ejecutan en tu propio equipo y la app les da una gran interfaz. T
 
 En el panel Local AI, la pestaña **Hugging Face** busca repositorios GGUF públicos, ordena por descargas o actualizaciones recientes y abre cada repositorio para ver cada cuantización con su tamaño exacto. Las etiquetas indican si los pesos y el contexto caben en la **VRAM libre**, **VRAM justa**, la RAM de la CPU o son demasiado grandes. Elige el preset de contexto (4K hasta 4M) antes de descargar; la app estima el KV-cache y la memoria total. En **Installed** puedes cambiar el contexto de cualquier modelo Ollama descargado.
 
+Mientras Ollama está detenido, el panel lo inicia en segundo plano y muestra que se está iniciando en lugar de un error, y vuelve a consultar hasta que responde. Las descargas activas muestran estado, porcentaje y tamaño (completado/total); los errores aparecen en línea y en un aviso.
+
 ### Modelos recomendados
 
 | Modelo | Tamaño | Necesita | Ideal para |
@@ -183,7 +185,9 @@ En el panel Local AI, la pestaña **Hugging Face** busca repositorios GGUF públ
 
 ## Comandos CLI
 
-`CabelLocalCode-CLI-1.1.0.exe` es una compilación de consola independiente para Windows con la misma gestión de modelos locales que la app de escritorio. Ejecútala sin argumentos para la TUI interactiva o pasa comandos `models`. Con `--standalone` inicia un servidor local propio en lugar del servicio en segundo plano.
+> 📖 **Guía completa del CLI:** [CLI.md](CLI.md) — instalación, modos de conexión, todos los comandos y opciones, salida JSON, códigos de salida, sintaxis de la ventana de contexto y ejemplos.
+
+`CabelLocalCode-CLI-1.1.0.exe` es una compilación de consola independiente para Windows con la misma gestión de modelos locales que la app de escritorio. Ejecútala sin argumentos para la TUI interactiva o pasa comandos `models`. Con `--standalone` inicia un servidor local propio para ese comando; con `--server <url>` se conecta a un servidor existente en lugar del servicio en segundo plano. `models pull` transmite el estado y el progreso de la descarga cada segundo.
 
 ```bash
 # Estado de todos los modelos (descargados, cargados, contexto, compatibilidad)
@@ -214,6 +218,8 @@ CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Contexto hasta 4M.** Tanto el panel Local AI como `models context` aceptan recuentos exactos de tokens y sufijos K/M (`128K`, `1.5M`, `4M`) de 1 a 4 194 304 tokens. Al cambiar el contexto se descarga el modelo para que la siguiente petición use el nuevo valor.
+
+> 📦 **Progreso y códigos de salida.** `models pull` imprime el estado de Ollama, el porcentaje y el tamaño cada segundo y termina con código distinto de cero si falla; `models search` y `models quants` también salen con código 1 ante errores de Hugging Face.
 
 ---
 

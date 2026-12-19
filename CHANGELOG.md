@@ -2,22 +2,26 @@
 
 Release notes for CabelLocalCode, newest first.
 
-## v1.1.0 - 2026-12-17
+## v1.1.0 - 2026-12-19
 
-This release adds a standalone Windows CLI, raises configurable context windows to 4M in both the desktop app and the CLI, adds a Hugging Face GGUF browser with KV-cache and VRAM estimates, and includes a durable fix for the 404 error when chatting with local models.
+This release adds a standalone Windows CLI, raises configurable context windows to 4M in both the desktop app and the CLI, adds a Hugging Face GGUF browser with KV-cache and VRAM estimates, includes a durable fix for the 404 error when chatting with local models, makes Local AI startup and download feedback clearer, makes the Windows installer set up Ollama automatically when it is missing, and translates the Local AI panel into every app language.
 
 ### Highlights
 
-- **Standalone Windows CLI.** `CabelLocalCode-CLI-1.1.0.exe` is a console build with the same local model management as the desktop app: status, catalog, Hugging Face search, quantizations, downloads, delete, unload and context.
+- **Standalone Windows CLI.** `CabelLocalCode-CLI-1.1.0.exe` is a console build with the same local model management as the desktop app: status, catalog, Hugging Face search, quantizations, downloads, delete, unload and context. See the separate [CLI usage guide](CLI.md).
 - **Context windows up to 4M.** Choose 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M, 2M, or 4M (4,194,304 tokens) in the Local AI panel, or pass exact token counts and K/M suffixes such as `128K` or `4M` to the CLI.
 - **Hugging Face GGUF tab.** The Local AI panel now has Installed and Hugging Face tabs. Search public GGUF repositories, sort by downloads or recent updates, and open a repository to see every quantization with its exact file size.
 - **VRAM and KV-cache estimates.** CLC reads each GGUF header for the maximum context length and estimates KV-cache size per token. Every quantization shows whether the weights plus the chosen context fit in free VRAM, fit tightly in total VRAM, run on CPU RAM, or are too large.
 - **Fixed 404 when chatting.** Local OpenAI-compatible providers normalize their chat base URL to `/v1` during discovery and again when provider or model settings are read from config, so requests reach Ollama's `/v1/chat/completions` instead of returning 404.
+- **Clear runtime and download status.** Local AI now shows **Starting** while a stopped Ollama launches instead of blocking or looking broken, queues downloads immediately, polls until the runtime answers, and displays download status, percentage, completed/total size, and errors inline and in toasts.
+- **Automatic Ollama setup in the installer.** When Ollama is missing, the Windows installer now downloads and installs it automatically in interactive, silent/unattended, one-click, and update runs, detects existing installations, validates the download, and starts the Ollama server hidden.
+- **Local AI in every app language.** All Local AI panel strings are translated across the desktop app's full locale set, with placeholders preserved.
 
 ### Windows CLI
 
-- Download `CabelLocalCode-CLI-1.1.0.exe` from the release assets and run it from any console. Without arguments it starts the interactive TUI; pass `models` commands for direct local model management.
-- It uses the same local server and Ollama runtime as the desktop app, so models and settings are shared. Pass `--standalone` to start a private local server instead of using the background service.
+- Download `CabelLocalCode-CLI-1.1.0.exe` from the release assets and run it from any console. Without arguments it starts the interactive TUI; pass `models` commands for direct local model management. The full guide is in [CLI.md](CLI.md).
+- It uses the same local server and Ollama runtime as the desktop app, so models and settings are shared. Pass `--standalone` to start a private local server for that command, `--server <url>` to connect to an existing CabelLocalCode server, or `--print-logs` to print diagnostics to stderr.
+- `models pull` queues downloads immediately (even while Ollama is starting), streams status, percentage, and size every second, and exits non-zero on failure. `models search` and `models quants` return exit code 1 on Hugging Face errors, and `--json` is available for `models status`, `models catalog`, `models search`, and `models quants`.
 - `models status [--search <text>] [--loaded] [--json]` - local models, state, size, details, context, memory use and whether each fits this PC.
 - `models catalog [--search <text>] [--json]` - curated models available to download, with shell-friendly tables.
 - `models search <query> [--sort downloads|recent] [--limit <1-50>] [--json]` - search Hugging Face GGUF repositories.
@@ -56,6 +60,30 @@ This release adds a standalone Windows CLI, raises configurable context windows 
 - Normalization applies only to local provider IDs (`ollama`, `lmstudio`, `vllm`, `custom`) and only to HTTP(S) URLs; other OpenAI-compatible providers keep their configured URL and any custom path prefix.
 - Existing configurations with a bare host and port are fixed automatically; no config edit is needed. Both bare addresses and `/v1` addresses work, and LM Studio's `/api/v1` discovery endpoints keep working.
 - Regression tests cover configured bare URLs, model overrides, LM Studio, discovery, and config hot reload.
+
+### Local AI startup and download status
+
+- The local catalog endpoint responds immediately with a `starting` flag when Ollama is installed but stopped, launching Ollama in the background instead of blocking the panel.
+- The Local AI panel shows **Starting** on the Ollama server row and in the model catalog and polls every second while the runtime comes up, then refreshes the model list automatically.
+- Starting a download queues a `starting` download entry immediately while Ollama is launched in the background, so progress appears right away.
+- Active downloads show status, percentage, and completed/total size. Download errors include the detail from Ollama when available; the app shows errors inline and displays a toast with the specific error when a download cannot start.
+- If applying a requested `--context` fails after a download completes, the model remains downloaded and the failure is logged instead of marking the download as failed.
+- The CLI `models pull` command streams the same status and progress every second, and `models catalog` shows `Starting Ollama...` while a stopped runtime launches.
+
+### Windows installer: automatic Ollama setup
+
+- When Ollama is missing, the Windows installer downloads and installs it automatically, including silent/unattended installs, one-click builds, and updates. An existing installation is reused.
+- Detection checks standard install folders and the current user's uninstall registry entries, including entries whose display name is `Ollama version <version>` and `Inno Setup: App Path` / `InstallLocation` locations.
+- The interactive Ollama page shows auto-install when Ollama is not found, preselects an existing folder when it is found, and still lets you browse to an existing `ollama.exe`.
+- Downloads use `curl.exe` with a PowerShell fallback, reject incomplete files (smaller than 1 MB), and run Ollama's installer silently. After installation the Ollama server starts hidden so the first launch is ready without an Ollama window.
+- If the download or setup fails (for example, offline), the CabelLocalCode installer still finishes; Ollama can be installed later and CLC finds it on the next launch.
+
+### Localization and documentation
+
+- Every `localAI.*` string is translated across all 62 non-English desktop app locales while preserving interpolation placeholders and technical names such as Ollama, Hugging Face, GGUF, and KV cache.
+- Added a separate [CLI usage guide](CLI.md) covering installation, TUI vs. `models` commands, connection modes, every command and flag, context windows up to 4M, JSON output, exit codes, runtime/download status, examples, and troubleshooting.
+- Linked the CLI guide from all six detailed READMEs (English, Russian, Simplified Chinese, German, Spanish, and French) and updated them for the automatic Ollama installer, Local AI starting/download status, and complete Local AI localization.
+- Also fixed the Windows installer layout and provisioning flow, including custom branding images and the Ollama setup page.
 
 ## v1.0.3 - 2026-12-17
 

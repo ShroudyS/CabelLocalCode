@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **Release 1.1.0. The Local AI panel now has a Hugging Face tab for browsing public GGUF repositories, comparing exact quantization sizes, and checking VRAM fit with a KV-cache estimate. Choose a context window from 4K up to 4M (4,194,304 tokens) before downloading or for any downloaded Ollama model. CabelLocalCode also ships a standalone Windows CLI with the same local model management. This release fixes a 404 error when chatting with local models.**
+> **Release 1.1.0. The Local AI panel now has a Hugging Face tab for browsing public GGUF repositories, comparing exact quantization sizes, and checking VRAM fit with a KV-cache estimate. Choose a context window from 4K up to 4M (4,194,304 tokens) before downloading or for any downloaded Ollama model. CabelLocalCode also ships a standalone Windows CLI with the same local model management, documented in a separate [CLI usage guide](CLI.md). This release fixes a 404 error when chatting with local models, shows when Ollama is starting and live download progress instead of looking broken, and translates every Local AI panel string into all app languages. The Windows installer now downloads and installs Ollama automatically whenever it is missing, including silent installs and updates.**
 
 ---
 
@@ -142,7 +142,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 | **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 Planned |
 | **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 Planned |
 
-> 💻 `CabelLocalCode-CLI-1.1.0.exe` is an optional standalone console build. It shares local models and settings with the desktop app; see [CLI commands](#cli-commands).
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` is an optional standalone console build. It shares local models and settings with the desktop app; see the [CLI usage guide](CLI.md) and the quick reference under [CLI commands](#cli-commands).
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
@@ -153,7 +153,7 @@ Models run on your own machine, and the app just gives them a great interface. Y
 The installer is a normal setup wizard, not a silent one-click app:
 
 - pick any folder for CabelLocalCode;
-- choose whether the installer sets up **Ollama** automatically, or point it at an **existing Ollama folder**;
+- choose whether the installer sets up **Ollama** automatically, or point it at an **existing Ollama folder** (already installed copies are detected automatically);
 - keep or change the desktop shortcut on the final page.
 
 <div align="center">
@@ -165,7 +165,7 @@ The installer is a normal setup wizard, not a silent one-click app:
 
 </div>
 
-> 🧠 **Why Ollama?** Ollama is the local engine that stores and runs the models. The installer downloads it from [ollama.com](https://ollama.com) only when it is missing. If you are offline, setup still finishes — install Ollama later and CabelLocalCode will find it on the next launch.
+> 🧠 **Why Ollama?** Ollama is the local engine that stores and runs the models. The installer automatically downloads and installs it from [ollama.com](https://ollama.com) whenever it is missing — including silent/unattended installs and updates — reuses an existing installation, and starts the Ollama server hidden so the first launch is ready. If you are offline, setup still finishes — install Ollama later and CabelLocalCode will find it on the next launch.
 
 ### 3. Launch and download a model
 
@@ -175,7 +175,7 @@ On first start the app:
 2. connects to Ollama (or LM Studio / vLLM) on this PC;
 3. opens the **Local AI** panel, with the **Model catalog** below it.
 
-Pick a model with a green compatibility badge and press **Download**. Ollama fetches it in the background, and CLC shows the progress right in the catalog.
+Pick a model with a green compatibility badge and press **Download**. The download is queued immediately even while Ollama is waking up, and the catalog shows its live status, percentage, and completed/total size; if the runtime is starting, the panel shows **Starting** instead of an error and polls until Ollama answers.
 
 ---
 
@@ -214,6 +214,8 @@ The panel has two tabs:
 - **Installed** — the live overview above, with a **Context** selector on every downloaded Ollama model (4K up to 4M, 4,194,304 tokens).
 - **Hugging Face** — search public GGUF repositories, sort by downloads or recent updates, and open a repository to see each quantization with its exact file size. Fit badges show whether the weights and context fit in **free VRAM**, **tight VRAM**, CPU RAM, or are too large. Before downloading, pick the context window preset (4K to 4M); the panel estimates the KV cache and the total memory needed for weights plus context.
 
+When Ollama is stopped, the panel starts it in the background and shows **Starting** instead of an error, then refreshes the view when it answers. Active downloads show status, percentage, and size, and failed downloads show the error inline and as a notification.
+
 ### Recommended coding models
 
 | Model | Size | Needs | Best for |
@@ -229,7 +231,9 @@ The panel has two tabs:
 
 ## CLI commands
 
-`CabelLocalCode-CLI-1.1.0.exe` is a standalone Windows console build with the same local model management as the desktop app. Run it with no arguments for the interactive TUI, or pass `models` commands. Pass `--standalone` to start a private local server instead of using the background service.
+> 📖 **Full CLI usage guide:** [CLI.md](CLI.md) — installation, connection modes, every command and flag, JSON output, exit codes, context window syntax, and examples.
+
+`CabelLocalCode-CLI-1.1.0.exe` is a standalone Windows console build with the same local model management as the desktop app. Run it with no arguments for the interactive TUI, or pass `models` commands. Pass `--standalone` to start a private local server for that command, or `--server <url>` to connect to an existing server instead of using the background service. `models pull` streams download status and progress every second.
 
 ```bash
 # Status of all models (downloaded, loaded, context, compatibility)
@@ -260,6 +264,8 @@ CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Context windows up to 4M.** Both the desktop Local AI panel and `models context` accept exact token counts and K/M suffixes (`128K`, `1.5M`, `4M`) from 1 to 4,194,304 tokens. Changing the context unloads the model so the next request uses the new value.
+
+> 📦 **Progress and exit codes.** `models pull` prints Ollama status, percentage, and size every second and ends with a non-zero exit code on failure; `models search` and `models quants` also exit with code 1 on Hugging Face errors.
 
 ---
 

@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Les deux noms désignent la même application.
 
-> **Version 1.1.0. Le panneau Local AI ajoute un onglet Hugging Face pour parcourir les dépôts GGUF publics, comparer la taille exacte de chaque quantification et vérifier l'adaptation à la VRAM avec une estimation du KV-cache. Choisissez une fenêtre de contexte de 4K jusqu'à 4M (4 194 304 tokens) avant le téléchargement ou pour tout modèle Ollama téléchargé. CabelLocalCode inclut aussi un CLI Windows autonome avec la même gestion des modèles locaux. Cette version corrige aussi une erreur 404 lors du chat avec des modèles locaux.**
+> **Version 1.1.0. Le panneau Local AI ajoute un onglet Hugging Face pour parcourir les dépôts GGUF publics, comparer la taille exacte de chaque quantification et vérifier l'adaptation à la VRAM avec une estimation du KV-cache. Choisissez une fenêtre de contexte de 4K jusqu'à 4M (4 194 304 tokens) avant le téléchargement ou pour tout modèle Ollama téléchargé. CabelLocalCode inclut aussi un CLI Windows autonome avec la même gestion des modèles locaux, documenté dans un [guide d'utilisation du CLI](CLI.md). Cette version corrige aussi une erreur 404 lors du chat avec des modèles locaux, affiche le démarrage d'Ollama et la progression des téléchargements au lieu de paraître bloquée, et traduit tous les textes du panneau Local AI dans toutes les langues de l'application. L'installateur Windows télécharge et installe désormais Ollama automatiquement lorsqu'il est absent, y compris pour les installations silencieuses et les mises à jour.**
 
 ---
 
@@ -132,12 +132,12 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 ## Installation
 
 1. Lancez `CabelLocalCode-Setup-1.1.0.exe`.
-2. Choisissez le dossier d'installation, puis indiquez si l'installateur doit configurer **Ollama** ou utiliser un **dossier Ollama existant**.
-3. Ouvrez l'application, allez dans le **panneau Local AI** et téléchargez un modèle depuis le catalogue.
+2. Choisissez le dossier d'installation, puis indiquez si l'installateur doit configurer **Ollama** automatiquement ou utiliser un **dossier Ollama existant** (les installations déjà présentes sont détectées automatiquement).
+3. Ouvrez l'application, allez dans le **panneau Local AI** et téléchargez un modèle depuis le catalogue ; le panneau affiche le démarrage d'Ollama et la progression en direct.
 
 > 🛡️ **Pas encore signé.** SmartScreen peut afficher « Windows a protégé votre PC ». Choisissez **Informations complémentaires → Exécuter quand même** : la compilation vient de ce dépôt.
 
-> 💻 `CabelLocalCode-CLI-1.1.0.exe` est une compilation console autonome optionnelle. Elle partage les modèles locaux et les réglages avec l'application de bureau ; voir [Commandes CLI](#commandes-cli).
+> 💻 `CabelLocalCode-CLI-1.1.0.exe` est une compilation console autonome optionnelle. Elle partage les modèles locaux et les réglages avec l'application de bureau ; voir le [guide d'utilisation du CLI](CLI.md) et le résumé rapide dans [Commandes CLI](#commandes-cli).
 
 <div align="center">
 
@@ -148,7 +148,7 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 </div>
 
-> 🧠 **Pourquoi Ollama ?** C'est le moteur local qui stocke et exécute les modèles. L'installateur le télécharge depuis [ollama.com](https://ollama.com) seulement s'il manque. Sans Internet, l'installation se termine quand même : installez Ollama plus tard, CLC le trouvera au prochain lancement.
+> 🧠 **Pourquoi Ollama ?** C'est le moteur local qui stocke et exécute les modèles. L'installateur le télécharge depuis [ollama.com](https://ollama.com) et l'installe automatiquement dès qu'il manque — y compris en installation silencieuse/non assistée et lors des mises à jour —, réutilise une installation existante et démarre le serveur Ollama en arrière-plan pour que le premier lancement soit prêt. Sans Internet, l'installation se termine quand même : installez Ollama plus tard, CLC le trouvera au prochain lancement.
 
 ---
 
@@ -168,6 +168,8 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 Dans le panneau Local AI, l'onglet **Hugging Face** recherche les dépôts GGUF publics, trie par téléchargements ou mises à jour récentes et ouvre chaque dépôt pour voir chaque quantification avec sa taille exacte. Les badges indiquent si les poids et le contexte tiennent dans la **VRAM libre**, une **VRAM juste**, la RAM du CPU, ou sont trop volumineux. Choisissez le préréglage de contexte (4K jusqu'à 4M) avant de télécharger ; l'application estime le KV-cache et la mémoire totale. Dans **Installed**, vous pouvez changer le contexte de tout modèle Ollama téléchargé.
 
+Quand Ollama est arrêté, le panneau le démarre en arrière-plan et indique qu'il démarre au lieu d'afficher une erreur, puis actualise dès qu'il répond. Les téléchargements en cours affichent l'état, le pourcentage et la taille (terminé/total) ; les erreurs apparaissent en ligne et dans une notification.
+
 ### Modèles recommandés
 
 | Modèle | Taille | Besoin | Idéal pour |
@@ -183,7 +185,9 @@ Dans le panneau Local AI, l'onglet **Hugging Face** recherche les dépôts GGUF 
 
 ## Commandes CLI
 
-`CabelLocalCode-CLI-1.1.0.exe` est une compilation console autonome pour Windows avec la même gestion des modèles locaux que l'application de bureau. Lancez-la sans argument pour la TUI interactive, ou passez des commandes `models`. Avec `--standalone`, elle démarre un serveur local privé au lieu du service en arrière-plan.
+> 📖 **Guide complet du CLI :** [CLI.md](CLI.md) — installation, modes de connexion, toutes les commandes et options, sortie JSON, codes de sortie, syntaxe des fenêtres de contexte et exemples.
+
+`CabelLocalCode-CLI-1.1.0.exe` est une compilation console autonome pour Windows avec la même gestion des modèles locaux que l'application de bureau. Lancez-la sans argument pour la TUI interactive, ou passez des commandes `models`. Avec `--standalone`, elle démarre un serveur local privé pour cette commande ; avec `--server <url>`, elle se connecte à un serveur existant au lieu du service en arrière-plan. `models pull` diffuse l'état et la progression du téléchargement chaque seconde.
 
 ```bash
 # État de tous les modèles (téléchargés, chargés, contexte, compatibilité)
@@ -214,6 +218,8 @@ CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Contexte jusqu'à 4M.** Le panneau Local AI et `models context` acceptent des nombres exacts de tokens et les suffixes K/M (`128K`, `1.5M`, `4M`) de 1 à 4 194 304 tokens. Changer le contexte décharge le modèle pour que la requête suivante utilise la nouvelle valeur.
+
+> 📦 **Progression et codes de sortie.** `models pull` affiche l'état d'Ollama, le pourcentage et la taille chaque seconde et se termine avec un code non nul en cas d'échec ; `models search` et `models quants` renvoient aussi le code 1 en cas d'erreur Hugging Face.
 
 ---
 
