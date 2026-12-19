@@ -9,14 +9,16 @@
 
 !ifndef BUILD_UNINSTALLER
   Var /GLOBAL sharedInstallDir
-  Var clcOllamaMode
   Var clcOllamaPath
-  Var clcOllamaAutoRadio
-  Var clcOllamaExistingRadio
-  Var clcOllamaPathText
-  Var clcOllamaBrowseButton
-  Var clcOllamaHelp
-  Var clcOllamaDialog
+  !ifndef ONE_CLICK
+    Var clcOllamaMode
+    Var clcOllamaAutoRadio
+    Var clcOllamaExistingRadio
+    Var clcOllamaPathText
+    Var clcOllamaBrowseButton
+    Var clcOllamaHelp
+    Var clcOllamaDialog
+  !endif
 !endif
 
 ; The page list is built while assistedInstaller.nsh is included, before customHeader is
@@ -37,6 +39,13 @@
 
 ; electron-builder expands this macro after its language files load, so LangString can target
 ; LCIDs. Only en_US is built (see nsis.installerLanguages).
+!ifndef CLC_OLLAMA_URL
+  !define CLC_OLLAMA_URL "https://ollama.com/download/OllamaSetup.exe"
+!endif
+!ifndef CLC_OLLAMA_UNINSTALL_KEY
+  !define CLC_OLLAMA_UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall"
+!endif
+
 !macro customHeader
   LangString CLC_WELCOME_TITLE 1033 "Welcome to CabelLocalCode"
   LangString CLC_WELCOME_TEXT 1033 "CabelLocalCode is a local AI coding app for Windows.$\r$\n$\r$\nThis installer sets up the app, lets you choose the install folder, and offers to install Ollama so local models work right away."
@@ -73,18 +82,20 @@
       ${EndIf}
 
       ; Inno Setup writes "Inno Setup: App Path" next to its uninstall entry. Enumerate the key
-      ; because the entry name is a generated identifier, not "Ollama".
+      ; because the entry name is a generated identifier, not "Ollama". The display name is
+      ; "Ollama version <version>" in current releases, so match the product-name prefix.
       StrCpy $0 0
       ${Do}
-        EnumRegKey $1 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall" $0
+        EnumRegKey $1 HKCU "${CLC_OLLAMA_UNINSTALL_KEY}" $0
         ${If} $1 == ""
           ${ExitDo}
         ${EndIf}
-        ReadRegStr $2 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$1" "DisplayName"
-        ${If} $2 == "Ollama"
-          ReadRegStr $3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$1" "Inno Setup: App Path"
+        ReadRegStr $2 HKCU "${CLC_OLLAMA_UNINSTALL_KEY}\$1" "DisplayName"
+        StrCpy $4 $2 6
+        ${If} $4 == "Ollama"
+          ReadRegStr $3 HKCU "${CLC_OLLAMA_UNINSTALL_KEY}\$1" "Inno Setup: App Path"
           ${If} $3 == ""
-            ReadRegStr $3 HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\$1" "InstallLocation"
+            ReadRegStr $3 HKCU "${CLC_OLLAMA_UNINSTALL_KEY}\$1" "InstallLocation"
           ${EndIf}
           ${If} $3 != ""
           ${AndIf} ${FileExists} "$3\ollama.exe"
@@ -96,6 +107,7 @@
       ${Loop}
     FunctionEnd
 
+    !ifndef ONE_CLICK
     Function clcOllamaAutoSelected
       EnableWindow $clcOllamaPathText 0
       EnableWindow $clcOllamaBrowseButton 0
@@ -116,10 +128,6 @@
     FunctionEnd
 
     Function clcOllamaPageCreate
-      ${If} ${isUpdated}
-        Abort
-      ${EndIf}
-
       !insertmacro MUI_HEADER_TEXT "$(CLC_OLLAMA_TITLE)" "$(CLC_OLLAMA_SUBTITLE)"
       nsDialogs::Create 1018
       Pop $clcOllamaDialog
@@ -175,18 +183,20 @@
         Abort
       ${EndIf}
     FunctionEnd
+    !endif
 
     Function clcInstallOllama
-      ${If} $clcOllamaMode == ""
-        Return
-      ${EndIf}
+      !ifndef ONE_CLICK
       ${If} $clcOllamaMode == "existing"
         Return
       ${EndIf}
-      ${If} ${isUpdated}
+      ; Silent installs and updates skip the page, so an empty mode means the default: install
+      ; Ollama automatically when it is not already present.
+      ${If} $clcOllamaMode != "auto"
+      ${AndIf} $clcOllamaMode != ""
         Return
       ${EndIf}
-
+      !endif
       ; The page detected the standard locations already, but a permission change or a manual
       ; install can happen between the page and this section.
       Call clcDetectOllama
@@ -199,13 +209,42 @@
       !endif
       DetailPrint "$(CLC_OLLAMA_DOWNLOADING)"
       Delete "$TEMP\OllamaSetup.exe"
-      StrCpy $0 "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $\"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri 'https://ollama.com/download/OllamaSetup.exe' -OutFile '$TEMP\OllamaSetup.exe'$\""
-      nsExec::ExecToStack "$0"
+
+      ; curl.exe ships with Windows 10 1803+ and downloads at line speed without showing a console.
+      nsExec::ExecToStack '"$SYSDIR\curl.exe" -L --fail --silent --show-error --retry 5 --retry-delay 2 --connect-timeout 30 --max-time 900 -o "$TEMP\OllamaSetup.exe" "${CLC_OLLAMA_URL}"'
       Pop $0
       Pop $1
 
+      ${If} $0 != 0
+      ${OrIfNot} ${FileExists} "$TEMP\OllamaSetup.exe"
+        ; Fall back to PowerShell with progress rendering disabled; Invoke-WebRequest's progress bar
+        ; is what makes its large downloads crawl.
+        Delete "$TEMP\OllamaSetup.exe"
+        StrCpy $0 "powershell.exe -NoProfile -ExecutionPolicy Bypass -Command $\"$$ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri '${CLC_OLLAMA_URL}' -OutFile '$TEMP\OllamaSetup.exe'$\""
+        nsExec::ExecToStack "$0"
+        Pop $0
+        Pop $1
+      ${EndIf}
+
+      ; Reject an incomplete file or an HTML error page saved under the installer's name.
+      ; FileFunc's GetSize only measures directory contents, so read the file length directly.
+      ${If} ${FileExists} "$TEMP\OllamaSetup.exe"
+        ClearErrors
+        FileOpen $0 "$TEMP\OllamaSetup.exe" r
+        ${If} $0 == ""
+          Delete "$TEMP\OllamaSetup.exe"
+        ${Else}
+          FileSeek $0 0 END $1
+          FileClose $0
+          ${If} $1 < 1048576
+            Delete "$TEMP\OllamaSetup.exe"
+          ${EndIf}
+        ${EndIf}
+      ${EndIf}
       ${IfNot} ${FileExists} "$TEMP\OllamaSetup.exe"
-        MessageBox MB_ICONEXCLAMATION|MB_OK "$(CLC_OLLAMA_FAILED)"
+        ${IfNot} ${Silent}
+          MessageBox MB_ICONEXCLAMATION|MB_OK "$(CLC_OLLAMA_FAILED)"
+        ${EndIf}
         Return
       ${EndIf}
 
@@ -217,13 +256,16 @@
       Delete "$TEMP\OllamaSetup.exe"
 
       ${If} $0 != 0
-        MessageBox MB_ICONEXCLAMATION|MB_OK "$(CLC_OLLAMA_FAILED)"
+        ${IfNot} ${Silent}
+          MessageBox MB_ICONEXCLAMATION|MB_OK "$(CLC_OLLAMA_FAILED)"
+        ${EndIf}
         Return
       ${EndIf}
 
       ; Start the server hidden so the catalog is ready on the app's first launch without opening the Ollama app window.
-      ${If} ${FileExists} "$LOCALAPPDATA\Programs\Ollama\ollama.exe"
-        ExecShell "open" '"$LOCALAPPDATA\Programs\Ollama\ollama.exe"' 'serve' SW_HIDE
+      Call clcDetectOllama
+      ${If} $clcOllamaPath != ""
+        ExecShell "open" '"$clcOllamaPath\ollama.exe"' 'serve' SW_HIDE
       ${EndIf}
     FunctionEnd
   !endif

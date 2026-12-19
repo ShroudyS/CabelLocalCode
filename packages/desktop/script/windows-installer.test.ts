@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
 import { copyFile, mkdir, mkdtemp, readdir, rm } from "node:fs/promises"
+import { randomBytes } from "node:crypto"
 import os from "node:os"
 import path from "node:path"
 
@@ -36,7 +37,7 @@ async function harness() {
   }
 
   // Compiles the custom include with the template's flags and messages around one section body.
-  const compile = async (name: string, section: string, unpackedSize = 1) => {
+  const compile = async (name: string, section: string, unpackedSize = 1, defines = "") => {
     const script = path.join(dir, `${name}.nsi`)
     const exe = path.join(dir, `${name}.exe`)
     await Bun.write(
@@ -50,6 +51,7 @@ OutFile "${exe}"
 !include LogicLib.nsh
 !include StdUtils.nsh
 !include FileFunc.nsh
+!include MUI2.nsh
 ${flags.build()}
 LoadLanguageFile "\${NSISDIR}\\Contrib\\Language files\\English.nlf"
 LangString appRunning \${LANG_ENGLISH} "running"
@@ -64,7 +66,9 @@ LangString appCannotBeClosed \${LANG_ENGLISH} "cannot close"
 !define APP_64 "${path.join(dir, "app.7z")}"
 !define APP_64_HASH "${payloadHash}"
 !define APP_64_UNPACKED_SIZE ${unpackedSize}
+${defines}
 !include "${config.nsis?.include}"
+!insertmacro customHeader
 Section
 ${section}
 SectionEnd
@@ -110,6 +114,7 @@ windows(
       const exe = await installer.compile(
         "acl",
         `  StrCpy $INSTDIR "$EXEDIR\\app"
+  StrCpy $clcOllamaMode "existing"
   !insertmacro customInstall`,
       )
 
@@ -473,6 +478,168 @@ windows(
     }
   },
   120_000,
+)
+
+windows(
+  "installer installs Ollama automatically when missing and skips it when present",
+  async () => {
+    const installer = await harness()
+    let responseMode: "ok" | "tiny" | "missing" = "ok"
+    let downloads = 0
+
+    try {
+      // The downloaded installer must clear the 1 MB minimum, so embed incompressible padding.
+      const padding = path.join(installer.dir, "ollama-padding.bin")
+      await Bun.write(padding, randomBytes(1_100_000))
+      const fakeInstaller = await installer.compile(
+        "fake-ollama-ok",
+        `  InitPluginsDir
+  File /oname=$PLUGINSDIR\\ollama-padding.bin "${padding}"
+  ReadEnvStr $0 "CLC_TEST_OLLAMA_MARKER"
+  \${If} $0 != ""
+    FileOpen $1 "$0" w
+    FileWrite $1 "installed"
+    FileClose $1
+  \${EndIf}`,
+      )
+      const fakeInstallerBytes = await Bun.file(fakeInstaller).arrayBuffer()
+      expect(fakeInstallerBytes.byteLength).toBeGreaterThan(1_048_576)
+      const server = Bun.serve({
+        hostname: "127.0.0.1",
+        port: 0,
+        fetch() {
+          downloads++
+          if (responseMode === "missing") return new Response("not found", { status: 404 })
+          if (responseMode === "tiny") return new Response("tiny")
+          return new Response(fakeInstallerBytes)
+        },
+      })
+
+      try {
+        const exe = await installer.compile(
+          "ollama",
+          `  SetShellVarContext all
+  ReadEnvStr $clcOllamaMode "CLC_TEST_MODE"
+  Call clcInstallOllama`,
+          1,
+          `!define CLC_OLLAMA_URL "http://127.0.0.1:${server.port}/OllamaSetup.exe"
+!define CLC_OLLAMA_UNINSTALL_KEY "Software\\OpenCodeInstallerTest\\Uninstall"`,
+        )
+        const marker = path.join(installer.dir, "ollama-installed.txt")
+        const temp = path.join(installer.dir, "tmp")
+        await mkdir(temp, { recursive: true })
+        const run = async (mode: "existing" | "auto" | "") => {
+          await rm(marker, { force: true })
+          return installer.run([exe], {
+            CLC_TEST_MODE: mode,
+            CLC_TEST_OLLAMA_MARKER: marker,
+            TEMP: temp,
+            TMP: temp,
+          })
+        }
+
+        expect((await run("existing")).code).toBe(0)
+        expect(downloads).toBe(0)
+        expect(await Bun.file(marker).exists()).toBe(false)
+
+        downloads = 0
+        expect((await run("")).code).toBe(0)
+        expect(downloads).toBe(1)
+        expect(await Bun.file(marker).text()).toBe("installed")
+
+        downloads = 0
+        expect((await run("auto")).code).toBe(0)
+        expect(downloads).toBe(1)
+        expect(await Bun.file(marker).text()).toBe("installed")
+
+        responseMode = "tiny"
+        downloads = 0
+        expect((await run("auto")).code).toBe(0)
+        expect(downloads).toBe(1)
+        expect(await Bun.file(marker).exists()).toBe(false)
+
+        responseMode = "missing"
+        downloads = 0
+        expect((await run("")).code).toBe(0)
+        expect(downloads).toBeGreaterThan(0)
+        expect(await Bun.file(marker).exists()).toBe(false)
+      } finally {
+        server.stop(true)
+      }
+    } finally {
+      await installer.cleanup()
+    }
+  },
+  180_000,
+)
+
+// Ollama's Inno Setup entry is named "Ollama version <version>" and points at the user's install
+// directory. The installer must recognize it so it does not download Ollama a second time.
+windows(
+  "installer detects Ollama from a versioned uninstall entry",
+  async () => {
+    const installer = await harness()
+    const key = "Software\\OpenCodeInstallerTest\\Uninstall\\OllamaTest_is1"
+    const rootKey = "Software\\OpenCodeInstallerTest"
+    const fakeDir = path.join(installer.dir, "Ollama")
+    const out = path.join(installer.dir, "detected.txt")
+    const reg = (...args: string[]) => {
+      const result = Bun.spawnSync(["reg.exe", ...args], { stdout: "pipe", stderr: "pipe" })
+      if (result.exitCode !== 0) throw new Error(`reg.exe ${args.join(" ")} failed: ${result.stderr}`)
+    }
+
+    try {
+      await mkdir(fakeDir, { recursive: true })
+      await Bun.write(path.join(fakeDir, "ollama.exe"), "")
+      const exe = await installer.compile(
+        "detect-ollama",
+        `  SetShellVarContext all
+  Call clcDetectOllama
+  ReadEnvStr $0 "CLC_TEST_DETECT_OUT"
+  FileOpen $1 "$0" w
+  FileWrite $1 "$clcOllamaPath"
+  FileClose $1`,
+        1,
+        `!define CLC_OLLAMA_UNINSTALL_KEY "${rootKey}\\Uninstall"`,
+      )
+      const detect = async () => {
+        await rm(out, { force: true })
+        await installer.run([exe], { CLC_TEST_DETECT_OUT: out })
+        return (await Bun.file(out).text()).trim()
+      }
+
+      try {
+        reg("delete", `HKCU\\${rootKey}`, "/f")
+      } catch {
+        // nothing left over from an earlier run
+      }
+
+      reg(
+        "add",
+        `HKCU\\${key}`,
+        "/v",
+        "DisplayName",
+        "/t",
+        "REG_SZ",
+        "/d",
+        "Ollama version 0.40.23",
+        "/f",
+      )
+      reg("add", `HKCU\\${key}`, "/v", "Inno Setup: App Path", "/t", "REG_SZ", "/d", fakeDir, "/f")
+      expect(await detect()).toBe(fakeDir)
+
+      reg("delete", `HKCU\\${key}`, "/f")
+      expect(await detect()).toBe("")
+    } finally {
+      try {
+        reg("delete", `HKCU\\${rootKey}`, "/f")
+      } catch {
+        // the key may not have been created
+      }
+      await installer.cleanup()
+    }
+  },
+  180_000,
 )
 
 // One-click updates used to flicker backwards during CHECK_APP_RUNNING loops and reset to 0% when
