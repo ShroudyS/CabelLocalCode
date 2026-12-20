@@ -45,6 +45,13 @@ test("managed service ports on Windows stay below the ranges Windows and WSL res
   expect(ports.filter((port) => port.linux < 0x8000 && port.windows !== port.linux)).toEqual([])
 })
 
+test("production channel does not share the stable managed service port or registration", () => {
+  expect(ServiceConfig.filename("prod")).toBe("service-prod.json")
+  expect(ServiceConfig.defaultPort("prod", "win32")).toBe(13420)
+  expect(ServiceConfig.defaultPort("prod", "win32")).not.toBe(ServiceConfig.defaultPort("latest", "win32"))
+  expect(ServiceConfig.defaultPort("prod", "linux")).not.toBe(ServiceConfig.defaultPort("latest", "linux"))
+})
+
 test("service disabled accepts only booleans without changing configuration on invalid input", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-service-disabled-config-"))
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
