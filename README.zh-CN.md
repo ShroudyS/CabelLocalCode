@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/版本-1.1.1-2563eb?style=for-the-badge" alt="版本">
+<img src="https://img.shields.io/badge/版本-1.1.2-2563eb?style=for-the-badge" alt="版本">
 <img src="https://img.shields.io/badge/许可证-MIT-22c55e?style=for-the-badge" alt="许可证">
 <img src="https://img.shields.io/badge/平台-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="平台">
 <img src="https://img.shields.io/badge/100%25%20本地-22c55e?style=for-the-badge" alt="100% 本地">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode。** 两个名字指的是同一个应用。
 
-> **版本 1.1.1。Local AI 面板新增 Hugging Face 标签页，可浏览公开的 GGUF 仓库、比较各量化的精确大小，并结合 KV 缓存估算检查显存占用。下载前或对任何已下载的 Ollama 模型，都可以选择 4K 至 4M（4,194,304 个 token）的上下文窗口。CabelLocalCode 还提供独立的 Windows CLI，具备相同的本地模型管理能力，详见单独的 [CLI 使用指南](CLI.md)。此版本还修复了与本地模型对话时的 404 错误，显示 Ollama 启动状态和实时下载进度而不再像卡住，并将 Local AI 面板的全部文案翻译为所有应用语言。Windows 安装程序现在会在缺少 Ollama 时自动下载并安装，包括静默安装和更新。**
+> **版本 1.1.2。修复当其他 OpenCode 服务已占用默认端口时的桌面应用启动问题。包含 1.1.1 针对 Ollama 本地模型的工具调用恢复功能，以及 1.1.0 的全部功能：Hugging Face GGUF 浏览器、最高 4M 的上下文窗口、独立 Windows CLI 以及 Ollama 自动安装。详情请参阅 [CHANGELOG.md](CHANGELOG.md)。**
 
 ---
 
@@ -137,14 +137,14 @@
 
 | 系统 | 文件 | 状态 |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.1.exe` | ✅ 当前版本 |
-| **Windows CLI** | `CabelLocalCode-CLI-1.1.1.exe` | ✅ 当前版本 |
-| **macOS** | `CabelLocalCode-1.1.1.dmg` | 🚧 计划中 |
-| **Linux** | `CabelLocalCode-1.1.1.AppImage` | 🚧 计划中 |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.2.exe` | ✅ 当前版本 |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.2.exe` | ✅ 当前版本 |
+| **macOS** | `CabelLocalCode-1.1.2.dmg` | 🚧 计划中 |
+| **Linux** | `CabelLocalCode-1.1.2.AppImage` | 🚧 计划中 |
 
 > 🪟 本版本仅支持 Windows（x64）。macOS 和 Linux 见[路线图](#路线图)。
 
-> 💻 `CabelLocalCode-CLI-1.1.1.exe` 是可选的独立控制台版本。它与桌面应用共享本地模型和设置；详见 [CLI 使用指南](CLI.md) 以及 [CLI 命令](#cli-命令) 下的快速参考。
+> 💻 `CabelLocalCode-CLI-1.1.2.exe` 是可选的独立控制台版本。它与桌面应用共享本地模型和设置；详见 [CLI 使用指南](CLI.md) 以及 [CLI 命令](#cli-命令) 下的快速参考。
 
 > 🛡️ **暂未签名。** SmartScreen 可能提示“Windows 已保护你的电脑”。选择 **更多信息 → 仍要运行** — 构建来自本仓库。
 
@@ -235,34 +235,34 @@ Ollama 停止时，面板会在后台启动它并显示**正在启动…**而不
 
 > 📖 **完整 CLI 使用指南：** [CLI.md](CLI.md) — 安装、连接模式、所有命令与参数、JSON 输出、退出码、上下文窗口语法和示例。
 
-`CabelLocalCode-CLI-1.1.1.exe` 是独立的 Windows 控制台版本，具备与桌面应用相同的本地模型管理能力。不带参数运行会启动交互式 TUI；也可以直接传入 `models` 命令。使用 `--standalone` 会为该命令启动私有本地服务器；使用 `--server <url>` 会连接现有服务器，而不是后台服务。`models pull` 每秒输出下载状态和进度。
+`CabelLocalCode-CLI-1.1.2.exe` 是独立的 Windows 控制台版本，具备与桌面应用相同的本地模型管理能力。不带参数运行会启动交互式 TUI；也可以直接传入 `models` 命令。使用 `--standalone` 会为该命令启动私有本地服务器；使用 `--server <url>` 会连接现有服务器，而不是后台服务。`models pull` 每秒输出下载状态和进度。
 
 ```bash
 # 所有模型的状态（已下载、已加载、上下文、兼容性）
-CabelLocalCode-CLI-1.1.1.exe models status
+CabelLocalCode-CLI-1.1.2.exe models status
 
 # 仅当前已加载的模型
-CabelLocalCode-CLI-1.1.1.exe models status --loaded
+CabelLocalCode-CLI-1.1.2.exe models status --loaded
 
 # 按名称搜索并输出机器可读结果
-CabelLocalCode-CLI-1.1.1.exe models status --search qwen --json
+CabelLocalCode-CLI-1.1.2.exe models status --search qwen --json
 
 # 内置模型目录
-CabelLocalCode-CLI-1.1.1.exe models catalog
+CabelLocalCode-CLI-1.1.2.exe models catalog
 
 # 搜索 Hugging Face GGUF 仓库并列出量化版本
-CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder --limit 10
-CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF
+CabelLocalCode-CLI-1.1.2.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.2.exe models quants unsloth/Qwen3-8B-GGUF
 
 # 下载模型并设置上下文窗口（最高 4M）
-CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b --context 128K
+CabelLocalCode-CLI-1.1.2.exe models pull qwen2.5-coder:7b --context 128K
 
 # 修改已安装模型的上下文窗口（例如 128K 或 4M）
-CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.2.exe models context qwen2.5-coder:7b 4M
 
 # 从内存卸载或从磁盘删除
-CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.2.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.2.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **上下文最高 4M。** Local AI 面板和 `models context` 都接受精确 token 数以及 K/M 后缀（`128K`、`1.5M`、`4M`），范围为 1 至 4,194,304 个 token。修改上下文后会卸载模型，使下一次请求使用新值。

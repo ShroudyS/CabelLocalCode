@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.1.1-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.1.2-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/licence-MIT-22c55e?style=for-the-badge" alt="Licence">
 <img src="https://img.shields.io/badge/plateforme-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plateforme">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Les deux noms désignent la même application.
 
-> **Version 1.1.1. Les modèles locaux comme Ollama exécutent désormais les outils au lieu d'afficher le JSON brut des appels d'outils. Toutes les fonctionnalités de 1.1.0 sont incluses : navigateur GGUF Hugging Face, fenêtres de contexte jusqu'à 4M, CLI Windows autonome et installation automatique d'Ollama. Voir [CHANGELOG.md](CHANGELOG.md) pour plus de détails.**
+> **Version 1.1.2. Corrige le démarrage de l'application de bureau lorsqu'un autre service OpenCode utilise déjà le port par défaut. Inclut la récupération des appels d'outils locaux pour Ollama de 1.1.1 et toutes les fonctionnalités de 1.1.0 : navigateur GGUF Hugging Face, fenêtres de contexte jusqu'à 4M, CLI Windows autonome et installation automatique d'Ollama. Voir [CHANGELOG.md](CHANGELOG.md) pour plus de détails.**
 
 ---
 
@@ -131,13 +131,13 @@ Les modèles tournent sur votre propre machine et l'application leur offre une b
 
 ## Installation
 
-1. Lancez `CabelLocalCode-Setup-1.1.1.exe`.
+1. Lancez `CabelLocalCode-Setup-1.1.2.exe`.
 2. Choisissez le dossier d'installation, puis indiquez si l'installateur doit configurer **Ollama** automatiquement ou utiliser un **dossier Ollama existant** (les installations déjà présentes sont détectées automatiquement).
 3. Ouvrez l'application, allez dans le **panneau Local AI** et téléchargez un modèle depuis le catalogue ; le panneau affiche le démarrage d'Ollama et la progression en direct.
 
 > 🛡️ **Pas encore signé.** SmartScreen peut afficher « Windows a protégé votre PC ». Choisissez **Informations complémentaires → Exécuter quand même** : la compilation vient de ce dépôt.
 
-> 💻 `CabelLocalCode-CLI-1.1.1.exe` est une compilation console autonome optionnelle. Elle partage les modèles locaux et les réglages avec l'application de bureau ; voir le [guide d'utilisation du CLI](CLI.md) et le résumé rapide dans [Commandes CLI](#commandes-cli).
+> 💻 `CabelLocalCode-CLI-1.1.2.exe` est une compilation console autonome optionnelle. Elle partage les modèles locaux et les réglages avec l'application de bureau ; voir le [guide d'utilisation du CLI](CLI.md) et le résumé rapide dans [Commandes CLI](#commandes-cli).
 
 <div align="center">
 
@@ -187,34 +187,34 @@ Quand Ollama est arrêté, le panneau le démarre en arrière-plan et indique qu
 
 > 📖 **Guide complet du CLI :** [CLI.md](CLI.md) — installation, modes de connexion, toutes les commandes et options, sortie JSON, codes de sortie, syntaxe des fenêtres de contexte et exemples.
 
-`CabelLocalCode-CLI-1.1.1.exe` est une compilation console autonome pour Windows avec la même gestion des modèles locaux que l'application de bureau. Lancez-la sans argument pour la TUI interactive, ou passez des commandes `models`. Avec `--standalone`, elle démarre un serveur local privé pour cette commande ; avec `--server <url>`, elle se connecte à un serveur existant au lieu du service en arrière-plan. `models pull` diffuse l'état et la progression du téléchargement chaque seconde.
+`CabelLocalCode-CLI-1.1.2.exe` est une compilation console autonome pour Windows avec la même gestion des modèles locaux que l'application de bureau. Lancez-la sans argument pour la TUI interactive, ou passez des commandes `models`. Avec `--standalone`, elle démarre un serveur local privé pour cette commande ; avec `--server <url>`, elle se connecte à un serveur existant au lieu du service en arrière-plan. `models pull` diffuse l'état et la progression du téléchargement chaque seconde.
 
 ```bash
 # État de tous les modèles (téléchargés, chargés, contexte, compatibilité)
-CabelLocalCode-CLI-1.1.1.exe models status
+CabelLocalCode-CLI-1.1.2.exe models status
 
 # Modèles chargés en ce moment
-CabelLocalCode-CLI-1.1.1.exe models status --loaded
+CabelLocalCode-CLI-1.1.2.exe models status --loaded
 
 # Rechercher par nom ou sortie lisible par machine
-CabelLocalCode-CLI-1.1.1.exe models status --search qwen --json
+CabelLocalCode-CLI-1.1.2.exe models status --search qwen --json
 
 # Catalogue de modèles intégré
-CabelLocalCode-CLI-1.1.1.exe models catalog
+CabelLocalCode-CLI-1.1.2.exe models catalog
 
 # Rechercher des dépôts GGUF Hugging Face et lister les quantifications
-CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder --limit 10
-CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF
+CabelLocalCode-CLI-1.1.2.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.2.exe models quants unsloth/Qwen3-8B-GGUF
 
 # Télécharger un modèle et définir son contexte (jusqu'à 4M)
-CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b --context 128K
+CabelLocalCode-CLI-1.1.2.exe models pull qwen2.5-coder:7b --context 128K
 
 # Changer le contexte d'un modèle installé (par exemple 128K ou 4M)
-CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.2.exe models context qwen2.5-coder:7b 4M
 
 # Décharger de la mémoire ou supprimer du disque
-CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.2.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.2.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Contexte jusqu'à 4M.** Le panneau Local AI et `models context` acceptent des nombres exacts de tokens et les suffixes K/M (`128K`, `1.5M`, `4M`) de 1 à 4 194 304 tokens. Changer le contexte décharge le modèle pour que la requête suivante utilise la nouvelle valeur.

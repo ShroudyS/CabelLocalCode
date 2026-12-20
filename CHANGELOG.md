@@ -2,6 +2,15 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.1.2 - 2026-12-20
+
+This release fixes the desktop app failing to start when another OpenCode managed service is already using port 28894.
+
+### Bug fixes
+
+- **Correct production CLI channel in packaged builds.** The 1.1.1 Windows CLI and desktop bundle were accidentally built with the `latest` channel, which uses the shared default managed-service port 28894. On systems where OpenCode or another compatible app already runs its managed service on that port, CabelLocalCode failed with "Managed service port 28894 on 127.0.0.1 is already in use". Both binaries are now built for the `prod` channel, which uses CabelLocalCode's own registration file and port.
+- **Desktop and CLI rebuild.** Both `CabelLocalCode-Setup-1.1.2.exe` and `CabelLocalCode-CLI-1.1.2.exe` include the fix and the 1.1.1 local text tool-call recovery.
+
 ## v1.1.1 - 2026-12-20
 
 This release fixes local models such as Ollama printing raw tool-call JSON instead of executing tools.

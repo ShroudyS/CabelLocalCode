@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/Version-1.1.1-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/Version-1.1.2-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/Lizenz-MIT-22c55e?style=for-the-badge" alt="Lizenz">
 <img src="https://img.shields.io/badge/Plattform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Plattform">
 <img src="https://img.shields.io/badge/100%25%20lokal-22c55e?style=for-the-badge" alt="100% lokal">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Beide Namen meinen diese App.
 
-> **Version 1.1.1. Lokale Modelle wie Ollama führen Tools jetzt aus, statt rohes Tool-Call-JSON auszugeben. Alle Funktionen aus 1.1.0 — Hugging-Face-GGUF-Browser, Kontextfenster bis 4M, eigenständiges Windows-CLI und automatische Ollama-Einrichtung — sind enthalten. Details in [CHANGELOG.md](CHANGELOG.md).**
+> **Version 1.1.2. Behebt den Desktop-Start, wenn ein anderer OpenCode-Dienst bereits den Standardport verwendet. Enthält die Tool-Call-Wiederherstellung für lokale Ollama-Modelle aus 1.1.1 sowie alle Funktionen aus 1.1.0 — Hugging-Face-GGUF-Browser, Kontextfenster bis 4M, eigenständiges Windows-CLI und automatische Ollama-Einrichtung. Details in [CHANGELOG.md](CHANGELOG.md).**
 
 ---
 
@@ -137,12 +137,12 @@ Die Modelle laufen auf deinem eigenen Rechner, die App liefert die passende Ober
 
 | OS | Datei | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.1.exe` | ✅ Aktuelle Version |
-| **Windows CLI** | `CabelLocalCode-CLI-1.1.1.exe` | ✅ Aktuelle Version |
-| **macOS** | `CabelLocalCode-1.1.1.dmg` | 🚧 Geplant |
-| **Linux** | `CabelLocalCode-1.1.1.AppImage` | 🚧 Geplant |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.2.exe` | ✅ Aktuelle Version |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.2.exe` | ✅ Aktuelle Version |
+| **macOS** | `CabelLocalCode-1.1.2.dmg` | 🚧 Geplant |
+| **Linux** | `CabelLocalCode-1.1.2.AppImage` | 🚧 Geplant |
 
-> 💻 `CabelLocalCode-CLI-1.1.1.exe` ist ein optionaler eigenständiger Konsolen-Build. Er nutzt dieselben lokalen Modelle und Einstellungen wie die Desktop-App; siehe die [CLI-Anleitung](CLI.md) und die Kurzübersicht unter [CLI-Befehle](#cli-befehle).
+> 💻 `CabelLocalCode-CLI-1.1.2.exe` ist ein optionaler eigenständiger Konsolen-Build. Er nutzt dieselben lokalen Modelle und Einstellungen wie die Desktop-App; siehe die [CLI-Anleitung](CLI.md) und die Kurzübersicht unter [CLI-Befehle](#cli-befehle).
 
 > 🪟 Diese Version ist nur für Windows (x64). macOS und Linux stehen auf der [Roadmap](#roadmap).
 
@@ -233,34 +233,34 @@ Wenn Ollama gestoppt ist, startet das Panel es im Hintergrund und zeigt **Starte
 
 > 📖 **Vollständige CLI-Anleitung:** [CLI.md](CLI.md) — Installation, Verbindungsmodi, alle Befehle und Optionen, JSON-Ausgabe, Exit-Codes, Kontextfenster-Syntax und Beispiele.
 
-`CabelLocalCode-CLI-1.1.1.exe` ist ein eigenständiger Windows-Konsolen-Build mit derselben lokalen Modellverwaltung wie die Desktop-App. Ohne Argumente startet die interaktive TUI; mit `models`-Befehlen steuerst du Modelle direkt. Mit `--standalone` startet ein eigener lokaler Server für diesen Befehl; mit `--server <url>` verbindet sie sich mit einem vorhandenen Server statt des Hintergrunddienstes. `models pull` streamt Status und Fortschritt des Downloads jede Sekunde.
+`CabelLocalCode-CLI-1.1.2.exe` ist ein eigenständiger Windows-Konsolen-Build mit derselben lokalen Modellverwaltung wie die Desktop-App. Ohne Argumente startet die interaktive TUI; mit `models`-Befehlen steuerst du Modelle direkt. Mit `--standalone` startet ein eigener lokaler Server für diesen Befehl; mit `--server <url>` verbindet sie sich mit einem vorhandenen Server statt des Hintergrunddienstes. `models pull` streamt Status und Fortschritt des Downloads jede Sekunde.
 
 ```bash
 # Status aller Modelle (heruntergeladen, geladen, Kontext, Kompatibilität)
-CabelLocalCode-CLI-1.1.1.exe models status
+CabelLocalCode-CLI-1.1.2.exe models status
 
 # Nur aktuell geladene Modelle
-CabelLocalCode-CLI-1.1.1.exe models status --loaded
+CabelLocalCode-CLI-1.1.2.exe models status --loaded
 
 # Nach Namen suchen und maschinenlesbare Ausgabe
-CabelLocalCode-CLI-1.1.1.exe models status --search qwen --json
+CabelLocalCode-CLI-1.1.2.exe models status --search qwen --json
 
 # Integrierter Modellkatalog
-CabelLocalCode-CLI-1.1.1.exe models catalog
+CabelLocalCode-CLI-1.1.2.exe models catalog
 
 # Hugging-Face-GGUF-Repositorys durchsuchen und Quantisierungen auflisten
-CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder --limit 10
-CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF
+CabelLocalCode-CLI-1.1.2.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.2.exe models quants unsloth/Qwen3-8B-GGUF
 
 # Modell herunterladen und Kontextfenster setzen (bis 4M)
-CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b --context 128K
+CabelLocalCode-CLI-1.1.2.exe models pull qwen2.5-coder:7b --context 128K
 
 # Kontextfenster eines installierten Modells ändern (z. B. 128K oder 4M)
-CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.2.exe models context qwen2.5-coder:7b 4M
 
 # Aus dem Speicher entladen oder von der Festplatte löschen
-CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.2.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.2.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Kontextfenster bis 4M.** Sowohl das Local-AI-Panel als auch `models context` akzeptieren exakte Tokenzahlen sowie K/M-Suffixe (`128K`, `1.5M`, `4M`) von 1 bis 4.194.304 Token. Nach einer Änderung wird das Modell entladen, damit die nächste Anfrage den neuen Wert nutzt.
