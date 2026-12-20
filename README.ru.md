@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/версия-1.1.0-2563eb?style=for-the-badge" alt="Версия">
+<img src="https://img.shields.io/badge/версия-1.1.1-2563eb?style=for-the-badge" alt="Версия">
 <img src="https://img.shields.io/badge/лицензия-MIT-22c55e?style=for-the-badge" alt="Лицензия">
 <img src="https://img.shields.io/badge/платформа-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Платформа">
 <img src="https://img.shields.io/badge/100%25%20локально-22c55e?style=for-the-badge" alt="100% локально">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Оба имени означают одно приложение.
 
-> **Релиз 1.1.0. В панели Local AI появилась вкладка Hugging Face для просмотра публичных GGUF-репозиториев, сравнения точных размеров квантов и проверки VRAM с оценкой KV-кэша. Выберите контекст от 4K до 4M (4 194 304 токена) перед скачиванием или для любой скачанной модели Ollama. В CabelLocalCode также появился отдельный Windows CLI с теми же возможностями управления локальными моделями — он описан в отдельном [руководстве по CLI](CLI.md). Исправлена ошибка 404 при общении с локальными моделями, добавлены статус запуска Ollama и живой прогресс загрузок вместо ощущения поломки, а все строки панели Local AI переведены на все языки приложения. Установщик Windows теперь автоматически скачивает и устанавливает Ollama, если её нет, включая тихую установку и обновления.**
+> **Релиз 1.1.1. Локальные модели, такие как Ollama, теперь запускают инструменты, а не печатают сырой JSON вызовов. Все возможности 1.1.0 — вкладка Hugging Face для GGUF, контекст до 4M, отдельный Windows CLI и автоматическая установка Ollama — сохранены. Подробности в [CHANGELOG.md](CHANGELOG.md).**
 
 ---
 
@@ -137,12 +137,12 @@
 
 | ОС | Файл | Статус |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ Актуальный релиз |
-| **Windows CLI** | `CabelLocalCode-CLI-1.1.0.exe` | ✅ Актуальный релиз |
-| **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 В планах |
-| **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 В планах |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.1.exe` | ✅ Актуальный релиз |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.1.exe` | ✅ Актуальный релиз |
+| **macOS** | `CabelLocalCode-1.1.1.dmg` | 🚧 В планах |
+| **Linux** | `CabelLocalCode-1.1.1.AppImage` | 🚧 В планах |
 
-> 💻 `CabelLocalCode-CLI-1.1.0.exe` — отдельная консольная сборка. Она использует те же локальные модели и настройки, что и приложение; см. [руководство по CLI](CLI.md) и краткую справку в разделе [Команды CLI](#команды-cli).
+> 💻 `CabelLocalCode-CLI-1.1.1.exe` — отдельная консольная сборка. Она использует те же локальные модели и настройки, что и приложение; см. [руководство по CLI](CLI.md) и краткую справку в разделе [Команды CLI](#команды-cli).
 
 > 🪟 Этот релиз только для Windows (x64). macOS и Linux — в [планах](#планы).
 
@@ -233,34 +233,34 @@
 
 > 📖 **Полное руководство по CLI:** [CLI.md](CLI.md) — установка, режимы подключения, все команды и флаги, JSON-вывод, коды выхода, синтаксис контекстного окна и примеры.
 
-`CabelLocalCode-CLI-1.1.0.exe` — отдельная консольная сборка для Windows с теми же возможностями управления локальными моделями, что и приложение. Запустите её без аргументов для интерактивного TUI или передайте команды `models`. С флагом `--standalone` запускается отдельный локальный сервер для этой команды; с `--server <url>` CLI подключается к существующему серверу вместо фоновой службы. `models pull` каждую секунду выводит статус и прогресс загрузки.
+`CabelLocalCode-CLI-1.1.1.exe` — отдельная консольная сборка для Windows с теми же возможностями управления локальными моделями, что и приложение. Запустите её без аргументов для интерактивного TUI или передайте команды `models`. С флагом `--standalone` запускается отдельный локальный сервер для этой команды; с `--server <url>` CLI подключается к существующему серверу вместо фоновой службы. `models pull` каждую секунду выводит статус и прогресс загрузки.
 
 ```bash
 # Статус всех моделей (скачаны, загружены, контекст, совместимость)
-CabelLocalCode-CLI-1.1.0.exe models status
+CabelLocalCode-CLI-1.1.1.exe models status
 
 # Только загруженные сейчас
-CabelLocalCode-CLI-1.1.0.exe models status --loaded
+CabelLocalCode-CLI-1.1.1.exe models status --loaded
 
 # Поиск по имени и машиночитаемый вывод
-CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
+CabelLocalCode-CLI-1.1.1.exe models status --search qwen --json
 
 # Встроенный каталог моделей
-CabelLocalCode-CLI-1.1.0.exe models catalog
+CabelLocalCode-CLI-1.1.1.exe models catalog
 
 # Поиск GGUF-репозиториев Hugging Face и список квантов
-CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 10
-CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
+CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF
 
 # Скачать модель и задать контекст (до 4M)
-CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b --context 128K
 
 # Изменить контекст установленной модели (например 128K или 4M)
-CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
 
 # Выгрузить из памяти или удалить с диска
-CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Контекст до 4M.** И панель Local AI, и команда `models context` принимают точное число токенов и суффиксы K/M (`128K`, `1.5M`, `4M`) от 1 до 4 194 304 токенов. После смены контекста модель выгружается, чтобы следующий запрос использовал новое значение.

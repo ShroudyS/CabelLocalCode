@@ -2,6 +2,15 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.1.1 - 2026-12-20
+
+This release fixes local models such as Ollama printing raw tool-call JSON instead of executing tools.
+
+### Bug fixes
+
+- **Text tool-call recovery for local models.** Some Ollama models, including `qwen2.5-coder:1.5b`, emit tool calls as bare JSON text instead of returning native `tool_calls`. Local OpenAI-compatible chat requests now detect valid tool calls for the declared tools, suppress the raw JSON stream, and dispatch them as proper tool calls. Malformed output remains visible as normal text, and `tool_choice: none` still disables tool calls.
+- **Desktop and CLI rebuild.** Both `CabelLocalCode-Setup-1.1.1.exe` and `CabelLocalCode-CLI-1.1.1.exe` include the fix.
+
 ## v1.1.0 - 2026-12-19
 
 This release adds a standalone Windows CLI, raises configurable context windows to 4M in both the desktop app and the CLI, adds a Hugging Face GGUF browser with KV-cache and VRAM estimates, includes a durable fix for the 404 error when chatting with local models, makes Local AI startup and download feedback clearer, makes the Windows installer set up Ollama automatically when it is missing, and translates the Local AI panel into every app language.

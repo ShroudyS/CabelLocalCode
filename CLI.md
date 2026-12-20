@@ -1,6 +1,6 @@
 # CabelLocalCode CLI usage guide
 
-`CabelLocalCode-CLI-1.1.0.exe` is the standalone Windows console build of CabelLocalCode (CLC). It has no installer and no window of its own. Run it from any console to start the normal interactive TUI, or pass `models` commands to inspect and manage local models directly.
+`CabelLocalCode-CLI-1.1.1.exe` is the standalone Windows console build of CabelLocalCode (CLC). It has no installer and no window of its own. Run it from any console to start the normal interactive TUI, or pass `models` commands to inspect and manage local models directly.
 
 The CLI uses the same local server, Ollama runtime, models, and settings as the CabelLocalCode desktop app. A model you download in the CLI is immediately available in the desktop app, and the other way around.
 
@@ -21,14 +21,14 @@ The CLI uses the same local server, Ollama runtime, models, and settings as the 
 
 ## Install and run
 
-1. Download `CabelLocalCode-CLI-1.1.0.exe` from the [latest GitHub release](https://github.com/ShroudyS/CabelLocalCode/releases/latest).
+1. Download `CabelLocalCode-CLI-1.1.1.exe` from the [latest GitHub release](https://github.com/ShroudyS/CabelLocalCode/releases/latest).
 2. Put it in any folder. For convenience, add that folder to `PATH`, or copy or rename the executable to a folder already on `PATH` (for example as `clc.exe`).
 3. Run it from PowerShell, Windows Terminal, or Command Prompt:
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe --version
-CabelLocalCode-CLI-1.1.0.exe --help
-CabelLocalCode-CLI-1.1.0.exe models --help
+CabelLocalCode-CLI-1.1.1.exe --version
+CabelLocalCode-CLI-1.1.1.exe --help
+CabelLocalCode-CLI-1.1.1.exe models --help
 ```
 
 The executable is unsigned for now. Windows SmartScreen may show **Windows protected your PC** on first launch: choose **More info**, then **Run anyway**.
@@ -37,8 +37,8 @@ The CLI is x64 Windows only, matching the desktop release. It needs Windows 10 o
 
 ## Interactive TUI vs. local model commands
 
-- **No arguments** — `CabelLocalCode-CLI-1.1.0.exe` starts the normal interactive terminal UI. Its usual TUI flags apply; run `--help` for the full list.
-- **`models` commands** — `CabelLocalCode-CLI-1.1.0.exe models ...` prints results and exits. This is the script-friendly mode: add `--json` where supported for machine-readable output.
+- **No arguments** — `CabelLocalCode-CLI-1.1.1.exe` starts the normal interactive terminal UI. Its usual TUI flags apply; run `--help` for the full list.
+- **`models` commands** — `CabelLocalCode-CLI-1.1.1.exe models ...` prints results and exits. This is the script-friendly mode: add `--json` where supported for machine-readable output.
 
 Both modes share the same configuration and local models.
 
@@ -58,10 +58,10 @@ You can choose a different connection for a single invocation:
 
 ```powershell
 # Use a private server for one command
-CabelLocalCode-CLI-1.1.0.exe models status --standalone
+CabelLocalCode-CLI-1.1.1.exe models status --standalone
 
 # Connect to a specific server
-CabelLocalCode-CLI-1.1.0.exe models catalog --server http://127.0.0.1:4096
+CabelLocalCode-CLI-1.1.1.exe models catalog --server http://127.0.0.1:4096
 ```
 
 `--standalone` changes the CabelLocalCode server used by the command. It does not install Ollama and does not start a second Ollama runtime; local model downloads still use the Ollama runtime on this PC.
@@ -100,7 +100,7 @@ These flags are available on the root command and on the `models` command:
 With no subcommand, prints the configured models, one `provider/model` per line, sorted alphabetically. If no models are configured, it prints nothing.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models
+CabelLocalCode-CLI-1.1.1.exe models
 ```
 
 ### `models status`
@@ -126,9 +126,9 @@ Flags:
 - `--json` — print JSON instead of the table. The shape is `{ "hardware": ..., "models": [...] }`.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models status
-CabelLocalCode-CLI-1.1.0.exe models status --loaded
-CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
+CabelLocalCode-CLI-1.1.1.exe models status
+CabelLocalCode-CLI-1.1.1.exe models status --loaded
+CabelLocalCode-CLI-1.1.1.exe models status --search qwen --json
 ```
 
 ### `models catalog`
@@ -143,8 +143,8 @@ Flags:
 - `--json` — print the full catalog response as JSON, including entries, downloads, and `supported` / `starting` state.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models catalog
-CabelLocalCode-CLI-1.1.0.exe models catalog --search coder --json
+CabelLocalCode-CLI-1.1.1.exe models catalog
+CabelLocalCode-CLI-1.1.1.exe models catalog --search coder --json
 ```
 
 ### `models search`
@@ -160,8 +160,8 @@ Flags:
 If Hugging Face returns an error, the CLI prints `Hugging Face: <error>` (or the JSON response with its `error` field) and exits with code `1`.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder
-CabelLocalCode-CLI-1.1.0.exe models search qwen3 --sort recent --limit 10 --json
+CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder
+CabelLocalCode-CLI-1.1.1.exe models search qwen3 --sort recent --limit 10 --json
 ```
 
 ### `models quants`
@@ -169,8 +169,8 @@ CabelLocalCode-CLI-1.1.0.exe models search qwen3 --sort recent --limit 10 --json
 Lists the GGUF quantizations in a Hugging Face repository. Columns are `TAG`, `QUANT`, `SIZE`, `NEED` (estimated memory with context), `FIT`, `MAX CONTEXT`, and `STATE` (`installed` or empty).
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
-CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF --json
+CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF
+CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF --json
 ```
 
 If Hugging Face or the repository cannot be read, the CLI prints the error (or returns JSON with an `error` field) and exits with code `1`.
@@ -180,8 +180,8 @@ If Hugging Face or the repository cannot be read, the CLI prints the error (or r
 Starts downloading `<model>` through Ollama and waits for completion. Give a model name such as `qwen2.5-coder:7b` or a Hugging Face tag shown by `models quants`.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b --context 128K
 ```
 
 The CLI prints `Downloading <model>` and then streams a progress line every second while the download runs, for example:
@@ -199,8 +199,8 @@ If Ollama is installed but stopped, the download entry is queued immediately as 
 Sets the context window for an installed model and unloads it from memory so the next request loads it with the new value.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 128K
-CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 128K
+CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
 ```
 
 On success it prints, for example:
@@ -216,8 +216,8 @@ Ollama must be reachable; otherwise the command fails with exit code `1`.
 `unload` frees memory while keeping the model on disk. `delete` removes the downloaded model from disk after the server accepts the request.
 
 ```powershell
-CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
 ```
 
 Both print a one-line confirmation on success (`Unloaded <model>.` / `Deleted <model>.`) and fail with a non-zero exit code if Ollama cannot complete the request.
@@ -247,7 +247,7 @@ The desktop panel offers the presets 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, 1M
 Example PowerShell script usage:
 
 ```powershell
-$report = & .\CabelLocalCode-CLI-1.1.0.exe models status --json | ConvertFrom-Json
+$report = & .\CabelLocalCode-CLI-1.1.1.exe models status --json | ConvertFrom-Json
 $report.hardware
 $report.models | Where-Object state -eq 'loaded' | Select-Object providerID, id, loadedMemory
 ```
@@ -268,25 +268,25 @@ Ollama itself remains optional for the desktop installer: if downloading Ollama 
 
 ```powershell
 # Show everything on this PC and which models fit
-CabelLocalCode-CLI-1.1.0.exe models status
+CabelLocalCode-CLI-1.1.1.exe models status
 
 # Find a small coding model on Hugging Face, inspect its quants, then download one
-CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 5
-CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen2.5-Coder-7B-Instruct-GGUF
-CabelLocalCode-CLI-1.1.0.exe models pull hf.co/unsloth/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M --context 128K
+CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder --limit 5
+CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen2.5-Coder-7B-Instruct-GGUF
+CabelLocalCode-CLI-1.1.1.exe models pull hf.co/unsloth/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M --context 128K
 
 # Raise an installed model to the maximum 4M context and unload it
-CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
 
 # See active downloads in the built-in catalog (also works while starting)
-CabelLocalCode-CLI-1.1.0.exe models catalog
+CabelLocalCode-CLI-1.1.1.exe models catalog
 
 # Free memory, then remove a model from disk
-CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
 
 # Run the interactive TUI instead
-CabelLocalCode-CLI-1.1.0.exe
+CabelLocalCode-CLI-1.1.1.exe
 ```
 
 ## Troubleshooting

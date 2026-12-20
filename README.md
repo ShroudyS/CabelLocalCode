@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/version-1.1.0-2563eb?style=for-the-badge" alt="Version">
+<img src="https://img.shields.io/badge/version-1.1.1-2563eb?style=for-the-badge" alt="Version">
 <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="License">
 <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0ea5e9?style=for-the-badge" alt="Platform">
 <img src="https://img.shields.io/badge/100%25%20local-22c55e?style=for-the-badge" alt="100% Local">
@@ -30,7 +30,7 @@
 
 > **CLC = CabelLocalCode.** Use either name; both mean this app.
 
-> **Release 1.1.0. The Local AI panel now has a Hugging Face tab for browsing public GGUF repositories, comparing exact quantization sizes, and checking VRAM fit with a KV-cache estimate. Choose a context window from 4K up to 4M (4,194,304 tokens) before downloading or for any downloaded Ollama model. CabelLocalCode also ships a standalone Windows CLI with the same local model management, documented in a separate [CLI usage guide](CLI.md). This release fixes a 404 error when chatting with local models, shows when Ollama is starting and live download progress instead of looking broken, and translates every Local AI panel string into all app languages. The Windows installer now downloads and installs Ollama automatically whenever it is missing, including silent installs and updates.**
+> **Release 1.1.1. Local models such as Ollama now execute tools instead of printing raw tool-call JSON. All 1.1.0 features, including the Hugging Face GGUF browser, context windows up to 4M, the standalone Windows CLI, and automatic Ollama setup, are included. See [CHANGELOG.md](CHANGELOG.md) for details.**
 
 ---
 
@@ -137,12 +137,12 @@ Models run on your own machine, and the app just gives them a great interface. Y
 
 | OS | File | Status |
 |---|---|---|
-| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.0.exe` | ✅ Current release |
-| **Windows CLI** | `CabelLocalCode-CLI-1.1.0.exe` | ✅ Current release |
-| **macOS** | `CabelLocalCode-1.1.0.dmg` | 🚧 Planned |
-| **Linux** | `CabelLocalCode-1.1.0.AppImage` | 🚧 Planned |
+| **Windows 10 / 11** | `CabelLocalCode-Setup-1.1.1.exe` | ✅ Current release |
+| **Windows CLI** | `CabelLocalCode-CLI-1.1.1.exe` | ✅ Current release |
+| **macOS** | `CabelLocalCode-1.1.1.dmg` | 🚧 Planned |
+| **Linux** | `CabelLocalCode-1.1.1.AppImage` | 🚧 Planned |
 
-> 💻 `CabelLocalCode-CLI-1.1.0.exe` is an optional standalone console build. It shares local models and settings with the desktop app; see the [CLI usage guide](CLI.md) and the quick reference under [CLI commands](#cli-commands).
+> 💻 `CabelLocalCode-CLI-1.1.1.exe` is an optional standalone console build. It shares local models and settings with the desktop app; see the [CLI usage guide](CLI.md) and the quick reference under [CLI commands](#cli-commands).
 
 > 🪟 This release is Windows-only (x64). macOS and Linux are on the [roadmap](#roadmap).
 
@@ -233,34 +233,34 @@ When Ollama is stopped, the panel starts it in the background and shows **Starti
 
 > 📖 **Full CLI usage guide:** [CLI.md](CLI.md) — installation, connection modes, every command and flag, JSON output, exit codes, context window syntax, and examples.
 
-`CabelLocalCode-CLI-1.1.0.exe` is a standalone Windows console build with the same local model management as the desktop app. Run it with no arguments for the interactive TUI, or pass `models` commands. Pass `--standalone` to start a private local server for that command, or `--server <url>` to connect to an existing server instead of using the background service. `models pull` streams download status and progress every second.
+`CabelLocalCode-CLI-1.1.1.exe` is a standalone Windows console build with the same local model management as the desktop app. Run it with no arguments for the interactive TUI, or pass `models` commands. Pass `--standalone` to start a private local server for that command, or `--server <url>` to connect to an existing server instead of using the background service. `models pull` streams download status and progress every second.
 
 ```bash
 # Status of all models (downloaded, loaded, context, compatibility)
-CabelLocalCode-CLI-1.1.0.exe models status
+CabelLocalCode-CLI-1.1.1.exe models status
 
 # Only models loaded right now
-CabelLocalCode-CLI-1.1.0.exe models status --loaded
+CabelLocalCode-CLI-1.1.1.exe models status --loaded
 
 # Search by name or print machine-readable output
-CabelLocalCode-CLI-1.1.0.exe models status --search qwen --json
+CabelLocalCode-CLI-1.1.1.exe models status --search qwen --json
 
 # Curated model catalog
-CabelLocalCode-CLI-1.1.0.exe models catalog
+CabelLocalCode-CLI-1.1.1.exe models catalog
 
 # Search Hugging Face GGUF repositories and list quantizations
-CabelLocalCode-CLI-1.1.0.exe models search qwen2.5-coder --limit 10
-CabelLocalCode-CLI-1.1.0.exe models quants unsloth/Qwen3-8B-GGUF
+CabelLocalCode-CLI-1.1.1.exe models search qwen2.5-coder --limit 10
+CabelLocalCode-CLI-1.1.1.exe models quants unsloth/Qwen3-8B-GGUF
 
 # Download a model and set its context window (up to 4M)
-CabelLocalCode-CLI-1.1.0.exe models pull qwen2.5-coder:7b --context 128K
+CabelLocalCode-CLI-1.1.1.exe models pull qwen2.5-coder:7b --context 128K
 
 # Change the context window of an installed model (for example 128K or 4M)
-CabelLocalCode-CLI-1.1.0.exe models context qwen2.5-coder:7b 4M
+CabelLocalCode-CLI-1.1.1.exe models context qwen2.5-coder:7b 4M
 
 # Unload from memory or delete from disk
-CabelLocalCode-CLI-1.1.0.exe models unload qwen2.5-coder:7b
-CabelLocalCode-CLI-1.1.0.exe models delete qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models unload qwen2.5-coder:7b
+CabelLocalCode-CLI-1.1.1.exe models delete qwen2.5-coder:7b
 ```
 
 > 🧠 **Context windows up to 4M.** Both the desktop Local AI panel and `models context` accept exact token counts and K/M suffixes (`128K`, `1.5M`, `4M`) from 1 to 4,194,304 tokens. Changing the context unloads the model so the next request uses the new value.
