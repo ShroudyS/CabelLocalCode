@@ -20,7 +20,7 @@ export const openaiCompatible = ({
     requireBaseURL: true,
     auth: Provider.apiKey([]),
     apis: {
-      language: OpenAICompatibleChat.api.with<OpenAINativeOptionsInput>({}),
+      language: OpenAICompatibleChat.localApi.with<OpenAINativeOptionsInput>({}),
       image: OpenAIImages.api,
       embedding: OpenAIEmbeddings.api.with<OpenAIEmbeddingOptions>({}),
       // Compatible hosts follow llama.cpp's System One API, which takes inline media in root `images` (alias of `files`).
