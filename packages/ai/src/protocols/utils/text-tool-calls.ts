@@ -16,6 +16,51 @@ const FENCE_LANGUAGES = new Set(["", "json", "jsonc", "json5"])
 const decodeJson = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.Unknown))
 
 /**
+ * Rewrites Python-style triple-quoted strings that small local models write inside JSON text, such as
+ * `"code": """\nprint(1)\n"""`, into ordinary JSON strings. Text without them is returned unchanged.
+ */
+const normalizeTripleQuoted = (text: string): string => {
+  if (!text.includes('"""') && !text.includes("'''")) return text
+  let out = ""
+  let index = 0
+  while (index < text.length) {
+    const char = text[index]!
+    if (char === '"') {
+      if (text.startsWith('"""', index)) {
+        const close = text.indexOf('"""', index + 3)
+        if (close === -1) return text
+        out += JSON.stringify(text.slice(index + 3, close))
+        index = close + 3
+        continue
+      }
+      let end = index + 1
+      let escaped = false
+      while (end < text.length) {
+        const next = text[end]!
+        if (escaped) escaped = false
+        else if (next === "\\") escaped = true
+        else if (next === '"') break
+        end++
+      }
+      if (end >= text.length) return text
+      out += text.slice(index, end + 1)
+      index = end + 1
+      continue
+    }
+    if (char === "'" && text.startsWith("'''", index)) {
+      const close = text.indexOf("'''", index + 3)
+      if (close === -1) return text
+      out += JSON.stringify(text.slice(index + 3, close))
+      index = close + 3
+      continue
+    }
+    out += char
+    index++
+  }
+  return out
+}
+
+/**
  * Whether text so far may still become a tool call written as JSON text. Once false, the text can be streamed as
  * ordinary text without waiting for the response to end.
  */
@@ -32,6 +77,39 @@ export const potentialToolCall = (text: string): boolean => {
   if (!FENCE_LANGUAGES.has(lead.slice(FENCE.length, lineEnd).trim().toLowerCase())) return false
   const body = lead.slice(lineEnd + 1).trimStart()
   return body.length === 0 || potentialToolCall(body)
+}
+
+/**
+ * Whether text that started like a tool call can no longer become one: its first complete value is not valid JSON or
+ * names no tool declared in the request. Once true, the text can stream as ordinary text without waiting for the end.
+ */
+export const settledAsText = (text: string, tools: ReadonlySet<string>): boolean => {
+  if (tools.size === 0) return true
+  const lead = text.trimStart()
+  if (lead.length === 0) return false
+  if (lead.startsWith(TAG)) {
+    const close = lead.indexOf(CLOSE_TAG)
+    if (close === -1) return false
+    const values = jsonValues(lead.slice(TAG.length, close))
+    return values === undefined || toCalls(values, tools) === undefined
+  }
+  if (lead.startsWith(FENCE)) {
+    const lineEnd = lead.indexOf("\n")
+    if (lineEnd === -1) return false
+    if (!FENCE_LANGUAGES.has(lead.slice(FENCE.length, lineEnd).trim().toLowerCase())) return true
+    const body = lead.slice(lineEnd + 1)
+    const trimmedBody = body.trimEnd()
+    if (trimmedBody.endsWith(FENCE)) {
+      // Backticks inside a streamed JSON string can look like a closing fence; only settle once the value is complete.
+      return firstJsonValueInvalid(trimmedBody.slice(0, -FENCE.length).trim(), tools)
+    }
+    const trimmed = body.trimStart()
+    if (trimmed.startsWith(TAG)) return settledAsText(trimmed, tools)
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) return firstJsonValueInvalid(trimmed, tools)
+    return false
+  }
+  if (lead.startsWith("{") || lead.startsWith("[")) return firstJsonValueInvalid(lead, tools)
+  return true
 }
 
 /**
@@ -81,41 +159,52 @@ const tagValues = (text: string): ReadonlyArray<unknown> | undefined => {
   return values.length > 0 ? values : undefined
 }
 
+const firstJsonValueInvalid = (text: string, tools: ReadonlySet<string>): boolean => {
+  const first = nextJsonValue(normalizeTripleQuoted(text).trim())
+  return first !== undefined && toCalls([first.value], tools) === undefined
+}
+
 // Top-level JSON values in sequence, skipping whitespace and commas between them.
 const jsonValues = (text: string): ReadonlyArray<unknown> | undefined => {
   const values: unknown[] = []
-  let rest = text.trim()
+  let rest = normalizeTripleQuoted(text).trim()
   while (rest.length > 0) {
-    let depth = 0
-    let inString = false
-    let escaped = false
-    let end = -1
-    for (let index = 0; index < rest.length; index++) {
-      const char = rest[index]!
-      if (inString) {
-        if (escaped) escaped = false
-        else if (char === "\\") escaped = true
-        else if (char === '"') inString = false
-        continue
-      }
-      if (char === '"') inString = true
-      else if (char === "{" || char === "[") depth++
-      else if (char === "}" || char === "]") {
-        depth--
-        if (depth === 0) {
-          end = index
-          break
-        }
-      }
-    }
-    if (end === -1) return undefined
-    const decoded = decodeJson(rest.slice(0, end + 1))
-    if (Option.isNone(decoded)) return undefined
-    values.push(decoded.value)
-    rest = rest.slice(end + 1).trimStart()
+    const found = nextJsonValue(rest)
+    if (found === undefined) return undefined
+    values.push(found.value)
+    rest = found.rest.trimStart()
     if (rest.startsWith(",")) rest = rest.slice(1).trimStart()
   }
   return values.length > 0 ? values : undefined
+}
+
+const nextJsonValue = (text: string): { value: unknown; rest: string } | undefined => {
+  let depth = 0
+  let inString = false
+  let escaped = false
+  let end = -1
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]!
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === "\\") escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') inString = true
+    else if (char === "{" || char === "[") depth++
+    else if (char === "}" || char === "]") {
+      depth--
+      if (depth === 0) {
+        end = index
+        break
+      }
+    }
+  }
+  if (end === -1) return undefined
+  const decoded = decodeJson(text.slice(0, end + 1))
+  if (Option.isNone(decoded)) return undefined
+  return { value: decoded.value, rest: text.slice(end + 1) }
 }
 
 const toCalls = (
@@ -143,8 +232,9 @@ const toCall = (value: unknown, tools: ReadonlySet<string>): RecoveredToolCall |
   const raw = source.arguments ?? source.parameters ?? source.input
   if (raw === undefined || raw === null) return { name, arguments: "{}" }
   if (typeof raw === "string") {
-    if (Option.isNone(decodeJson(raw))) return undefined
-    return { name, arguments: raw }
+    const normalized = normalizeTripleQuoted(raw)
+    if (Option.isNone(decodeJson(normalized))) return undefined
+    return { name, arguments: normalized }
   }
   return { name, arguments: encodeJson(raw) }
 }

@@ -4,7 +4,7 @@ import type { LLMRequest } from "../schema/index.js"
 import { StreamEvent } from "../schema/index.js"
 import { flattenTools } from "./shared.js"
 import * as OpenAIChat from "./openai-chat.js"
-import { parseToolCalls, potentialToolCall, type RecoveredToolCall } from "./utils/text-tool-calls.js"
+import { parseToolCalls, potentialToolCall, settledAsText, type RecoveredToolCall } from "./utils/text-tool-calls.js"
 import { ToolStream } from "./utils/tool-stream.js"
 
 const ADAPTER = "openai-compatible-chat"
@@ -46,7 +46,7 @@ const initial = (request: LLMRequest): State => {
 
 const step = (state: State, event: Parameters<typeof OpenAIChat.protocol.stream.step>[1]) =>
   Effect.map(OpenAIChat.protocol.stream.step(state.inner, event), ([inner, events]) => {
-    if (!state.holding) return [{ ...state, inner }, events] as const
+    if (!state.holding) return [{ ...state, inner, held: [] }, events] as const
     const out: StreamEvent[] = []
     const held = [...state.held]
     let text = state.text
@@ -57,11 +57,15 @@ const step = (state: State, event: Parameters<typeof OpenAIChat.protocol.stream.
       holding = false
     }
     for (const item of events) {
+      if (!holding) {
+        out.push(item)
+        continue
+      }
       if (isTextEvent(item)) {
         held.push(item)
         if (item.type === "text-delta") {
           text += item.text
-          if (!potentialToolCall(text)) release()
+          if (!potentialToolCall(text) || settledAsText(text, state.tools)) release()
         }
         continue
       }
