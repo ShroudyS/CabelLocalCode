@@ -19,6 +19,7 @@ import { showToast } from "@/shell/notifications/toast"
 import { CollapsedSidebarToggleSpace } from "@/shell/sidebar-toggle"
 import {
   CONTEXT_PRESETS,
+  GROUP_ORDER,
   contextNeed,
   createLocalAIController,
   fitForNeed,
@@ -223,19 +224,25 @@ const Content: Component<{
               />
             </div>
             <Show when={props.controller.groups().length > 0}>
-              <For each={props.controller.groups()}>
-                {(group) => (
-                  <ModelGroup
-                    group={group}
-                    pending={
-                      props.controller.remove.isPending ||
-                      props.controller.unload.isPending ||
-                      props.controller.applyContext.isPending
-                    }
-                    onUnload={(model) => props.controller.unload.mutate(model.id)}
-                    onDelete={props.onDelete}
-                    onContext={(model, context) => props.controller.applyContext.mutate({ model: model.id, context })}
-                  />
+              <For each={GROUP_ORDER}>
+                {(key) => (
+                  <Show when={props.controller.groups().find((group) => group.key === key)}>
+                    {(group) => (
+                      <ModelGroup
+                        group={group()}
+                        pending={
+                          props.controller.remove.isPending ||
+                          props.controller.unload.isPending ||
+                          props.controller.applyContext.isPending
+                        }
+                        onUnload={(model) => props.controller.unload.mutate(model.id)}
+                        onDelete={props.onDelete}
+                        onContext={(model, context) =>
+                          props.controller.applyContext.mutate({ model: model.id, context })
+                        }
+                      />
+                    )}
+                  </Show>
                 )}
               </For>
             </Show>

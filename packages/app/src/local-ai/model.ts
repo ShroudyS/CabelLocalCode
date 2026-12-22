@@ -49,9 +49,11 @@ export const CONTEXT_PRESETS = [
   MAX_CONTEXT,
 ] as const
 
-export type Group = { key: "new" | "loaded" | "ready" | "available"; models: ReadonlyArray<Model> }
+export type GroupKey = "new" | "loaded" | "ready" | "available"
 
-const groupOrder = ["new", "loaded", "ready", "available"] as const
+export type Group = { key: GroupKey; models: ReadonlyArray<Model> }
+
+export const GROUP_ORDER = ["new", "loaded", "ready", "available"] as const
 
 export function createLocalAIController() {
   const sdk = useServerSDK()
@@ -147,6 +149,7 @@ export function createLocalAIController() {
 
         return
       }
+
       void cache.invalidateQueries({ queryKey: [sdk.scope, "local-ai", "catalog"] })
     },
     onError: (error) => {
@@ -237,12 +240,13 @@ export function createLocalAIController() {
   let starting = false
   createEffect(() => {
     const current = catalog.data?.starting === true
+
     if (starting && !current && catalog.data?.supported) refresh()
     starting = current
   })
 
   const groups = createMemo<Group[]>(() =>
-    groupOrder.flatMap((key) => {
+    GROUP_ORDER.flatMap((key) => {
       const items = filtered().filter((model) => (!model.isNew || key === "new") && filler(model) === key)
 
       return items.length ? [{ key, models: items }] : []
