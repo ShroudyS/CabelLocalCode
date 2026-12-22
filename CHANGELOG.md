@@ -2,6 +2,17 @@
 
 Release notes for CabelLocalCode, newest first.
 
+## v1.1.3 - 2026-12-22
+
+This release fixes local models getting stuck on tool calls written with Python triple-quoted strings and the Local AI panel flickering while typing in the search field.
+
+### Bug fixes
+
+- **Python triple-quoted tool calls.** Local models often write code arguments with `"""..."""` or `'''...'''` instead of escaped JSON strings. Fenced and bare text tool calls now normalize those strings before JSON parsing, so they run as tools instead of appearing as raw JSON text or repeated output.
+- **Streaming text no longer dropped after release.** When a provider chunk contained several text events and the held text was released mid-chunk, later events in that chunk were discarded. All text events now reach the stream. Completed non-tool JSON is also released as ordinary text without waiting for the response to end, and closing backticks inside code no longer trigger premature release.
+- **Stable Local AI panel while typing.** The search field rebuilt every model group and row on each keystroke because groups were new objects every render. Groups now render by fixed key order with stable model rows, stopping the flicker and input refresh while filtering.
+- **Desktop and CLI rebuild.** Both `CabelLocalCode-Setup-1.1.3.exe` and `CabelLocalCode-CLI-1.1.3.exe` include these fixes plus the 1.1.2 managed-service port isolation, 1.1.1 local tool-call recovery, and 1.1.0 features.
+
 ## v1.1.2 - 2026-12-20
 
 This release fixes the desktop app failing to start when another OpenCode managed service is already using port 28894.
